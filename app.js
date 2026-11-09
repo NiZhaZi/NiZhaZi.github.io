@@ -1,13 +1,14 @@
 (() => {
   'use strict';
   const $=id=>document.getElementById(id),D=OceanData,KEY='ocean-feast-wild-v2';
-  const defaultSave=()=>({version:2,stars:Array(48).fill(0),best:Array(48).fill(0),seen:[],lastLevel:0,playerChoice:-1,totalEaten:0,bestChain:0,settings:{sound:false,volume:.45,quality:true,labels:true,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches}});
+  const defaultSave=()=>({version:2,stars:Array(48).fill(0),best:Array(48).fill(0),seen:[],lastLevel:0,playerChoice:-1,totalEaten:0,bestChain:0,settings:{sound:true,volume:.52,musicEnabled:true,musicVolume:.65,effectsVolume:.85,quality:true,labels:true,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches}});
   let save=defaultSave(),storageAvailable=true;
   try{const raw=JSON.parse(localStorage.getItem(KEY)||'null');if(raw&&raw.version===2){save={...save,...raw,settings:{...save.settings,...raw.settings}};save.stars=Array.from({length:48},(_,i)=>Math.max(0,Math.min(3,Number(raw.stars?.[i])||0)));save.best=Array.from({length:48},(_,i)=>Math.max(0,Number(raw.best?.[i])||0));save.seen=Array.isArray(raw.seen)?[...new Set(raw.seen.filter(n=>Number.isInteger(n)&&n>=0&&n<D.species.length))]:[];save.lastLevel=Math.max(0,Math.min(47,Number(raw.lastLevel)||0));}}catch{storageAvailable=false;}
   function persist(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch{if(storageAvailable)notice('浏览器暂不能保存进度，本次仍可正常游玩。');storageAvailable=false;}}
   const r=new OceanRender.Renderer($('ocean')),sound=new OceanEngine.AudioEngine();
+  let activePreview=null,stageLoad=0,loadingStage=false;
   let view='home',mapChoice=Math.floor(save.lastLevel/6),filter='all',lastUI=0,toastTimer,encounterTimer,noticeTimer,dialogClose=()=>closeDialog(),lastFocus=null;
-  r.quality=save.settings.quality;r.labels=save.settings.labels;r.reduced=save.settings.reduced;r.resize();sound.enabled=save.settings.sound;sound.volume=save.settings.volume;
+  r.quality=save.settings.quality;r.labels=save.settings.labels;r.reduced=save.settings.reduced;r.resize();sound.configure(save.settings);
   const g=new OceanEngine.Game(r,sound,{
     onStart(){ $('tutorial').classList.remove('hidden');g.runSaved=false;setTimeout(()=>{if(g.state==='playing'&&g.elapsed>8)$('tutorial').classList.add('hidden')},12000);updateHUD(true);},
     onToast:gameToast,
@@ -17,7 +18,7 @@
     onExploreCycle(){save.best[g.level.id]=Math.max(save.best[g.level.id],g.score);persist()},
     onUpdate(){updateHUD()}
   });
-  function applySound(){sound.enabled=save.settings.sound;$('soundBtn').classList.toggle('muted',!sound.enabled);$('soundBtn').textContent=sound.enabled?'♫':'♪';$('soundBtn').setAttribute('aria-label',sound.enabled?'关闭声音':'开启声音');}
+  function applySound(){sound.configure(save.settings);$('soundBtn').classList.toggle('muted',!sound.enabled);$('soundBtn').textContent=sound.enabled?'♫':'♪';$('soundBtn').setAttribute('aria-label',sound.enabled?'关闭声音':'开启声音');}
   function notice(text){clearTimeout(noticeTimer);$('notice').textContent=text;$('notice').classList.add('show');noticeTimer=setTimeout(()=>$('notice').classList.remove('show'),3200)}
   function gameToast(title,sub=''){clearTimeout(toastTimer);$('gameToast').textContent=title;if(sub){const small=document.createElement('small');small.textContent=sub;$('gameToast').appendChild(small)}$('gameToast').classList.add('show');toastTimer=setTimeout(()=>$('gameToast').classList.remove('show'),2400)}
   function makeCanvas(w=260,h=140){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
@@ -26,7 +27,8 @@
   function showView(next){
     if(!['home','worlds','codex'].includes(next))next='home';
     if(g.state==='playing'||g.state==='paused')recordRun(false);
-    g.stop();view=next;closeDialog();$('header').classList.remove('hidden');$('menus').classList.remove('hidden');$('hud').classList.add('hidden');$('shade').classList.remove('playing');$('shade').classList.toggle('subpage',next!=='home');
+    if(loadingStage){stageLoad++;loadingStage=false;$('loading').classList.add('hidden');}
+    r.mapSheets?.clear();g.stop();view=next;closeDialog();$('header').classList.remove('hidden');$('menus').classList.remove('hidden');$('hud').classList.add('hidden');$('shade').classList.remove('playing');$('shade').classList.toggle('subpage',next!=='home');
     document.querySelectorAll('.view').forEach(el=>el.classList.toggle('active',el.id===next));document.querySelectorAll('.nav').forEach(el=>el.classList.toggle('active',el.dataset.view===next));
     history.replaceState(null,'','#'+next);
     if(next==='worlds')renderWorlds();if(next==='codex')renderCodex();if(next==='home')updateHome();
@@ -55,14 +57,96 @@
   }
   function renderCodex(){
     $('discoveredCount').textContent=String(save.seen.length).padStart(2,'0');document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('selected',b.dataset.filter===filter));
-    const query=$('speciesSearch').value.trim().toLowerCase();const matches=D.species.filter(s=>{const category=filter==='all'||filter==='classic'&&s.classic||filter==='seen'&&save.seen.includes(s.id)||filter==='reef'&&s.maps.some(m=>[0,1,2,4].includes(m))||filter==='pelagic'&&s.maps.some(m=>[3,5].includes(m))||filter==='deep'&&s.maps.some(m=>m>=6);return category&&(!query||(s.name+' '+s.en+' '+s.latin+' '+s.character).toLowerCase().includes(query))});
+    const query=$('speciesSearch').value.trim().toLowerCase();const matches=D.species.filter(s=>{const category=filter==='all'||filter==='new'&&s.id>=72||filter==='classic'&&s.classic||filter==='seen'&&save.seen.includes(s.id)||filter==='reef'&&s.maps.some(m=>[0,1,2,4].includes(m))||filter==='pelagic'&&s.maps.some(m=>[3,5].includes(m))||filter==='deep'&&s.maps.some(m=>m>=6);return category&&(!query||(s.name+' '+s.en+' '+s.latin+' '+s.character).toLowerCase().includes(query))});
     const grid=$('speciesGrid');grid.replaceChildren();for(const s of matches){const b=document.createElement('button');b.className='species-card';b.setAttribute('aria-label','查看'+s.name);b.innerHTML='<div class="specimen-id">SPECIMEN '+String(s.id+1).padStart(2,'0')+(save.seen.includes(s.id)?'<span class="seen-dot" title="已遇见"></span>':'')+'</div>';b.appendChild(makeSpecimen(s.id,320,180));const label=document.createElement('div');label.innerHTML='<h3>'+s.name+'</h3><div class="latin">'+s.latin+'</div><div class="species-role">'+D.roleNames[s.role]+(s.classic?' · 一代经典原型':'')+'</div>';b.appendChild(label);b.onclick=()=>showSpecies(s.id);grid.appendChild(b)}$('emptySpecies').classList.toggle('hidden',matches.length>0);
   }
-  function openDialog(html,setup,close){lastFocus=document.activeElement;const d=$('dialog');d.innerHTML=html;$('dialogBackdrop').classList.remove('hidden');dialogClose=close||(()=>closeDialog());const x=d.querySelector('.dialog-close');if(x)x.onclick=()=>dialogClose();setup?.(d);const f=d.querySelector('button:not(.dialog-close),input,button');f?.focus({preventScroll:true});}
-  function closeDialog(){const wasOpen=!$('dialogBackdrop').classList.contains('hidden');$('dialogBackdrop').classList.add('hidden');$('dialog').replaceChildren();if(wasOpen&&lastFocus?.isConnected)lastFocus.focus({preventScroll:true});}
-  function showSpecies(id){const s=D.species[id],neutral=s.role==='neutral',danger=s.role==='hazard';openDialog('<button class="dialog-close" aria-label="关闭">×</button><div class="specimen-dialog"><div class="eyebrow">FIELD GUIDE / '+String(id+1).padStart(2,'0')+'</div><div id="specimenArt"></div><h2 id="dialogTitle">'+s.name+'</h2><em>'+s.latin+'</em><p>'+s.note+'</p><div class="specimen-info"><div><small>真实原型栖息环境</small><strong>'+s.habitat+'</strong></div><div><small>游戏中的互动</small><strong>'+(neutral?'安全的环境生物':danger?'始终避开接触':'用嘴接触较小猎物，避开大鱼的嘴')+'</strong></div></div><p class="small-note">出没海域 · '+s.maps.map(mid=>D.maps[mid].name).join('、')+'<br>'+s.en+(s.character?' · '+s.character:'')+' · '+(save.seen.includes(id)?'已在旅途中遇见':'尚未在旅途中遇见')+'</p></div>',()=>{$('specimenArt').appendChild(makeSpecimen(id,650,300))})}
-  function startGame(level,mode='classic'){
-    if(!r.ready)return;sound.unlock();closeDialog();view='play';$('header').classList.add('hidden');$('menus').classList.add('hidden');$('hud').classList.remove('hidden');$('shade').classList.add('playing');$('shade').classList.remove('subpage');mapChoice=D.levels[level].map;save.lastLevel=level;persist();g.start(level,mode,Number(save.playerChoice));$('hudChapter').textContent=g.map.en+' / '+String(level+1).padStart(2,'0');$('hudTitle').textContent=mode==='classic'?g.level.title:g.map.name+' · 自由探索';$('encounterToast').classList.add('hidden');$('comboBox').classList.add('hidden');
+  function openDialog(html,setup,close){activePreview=null;sound.stopPreview();lastFocus=document.activeElement;const d=$('dialog');d.innerHTML=html;$('dialogBackdrop').classList.remove('hidden');dialogClose=close||(()=>closeDialog());const x=d.querySelector('.dialog-close');if(x)x.onclick=()=>dialogClose();setup?.(d);const f=d.querySelector('button:not(.dialog-close),input,button');f?.focus({preventScroll:true});}
+  function closeDialog(){activePreview=null;sound.stopPreview();const wasOpen=!$('dialogBackdrop').classList.contains('hidden');$('dialogBackdrop').classList.add('hidden');$('dialog').replaceChildren();if(wasOpen&&lastFocus?.isConnected)lastFocus.focus({preventScroll:true});}
+  function showSpecies(id){
+    const s=D.species[id],art=OceanSpeciesAssets[id];
+    const interaction=s.role==='neutral'?'安全的环境生物':s.role==='hazard'?'始终避开接触':'用嘴接触较小猎物，避开大鱼的嘴';
+    openDialog(`<button class="dialog-close" aria-label="关闭">×</button>
+      <div class="specimen-dialog"><div class="eyebrow">FIELD GUIDE / ${String(id+1).padStart(2,'0')}</div>
+      <h2 id="dialogTitle">${s.name}</h2><em>${s.latin}</em><div id="specimenArt"></div>
+      <div class="motion-actions" role="group" aria-label="生物动作">
+        <button data-action="eat">${OceanMotion.actionName(id)}</button>
+        <button data-action="swim">游动</button><button data-action="turn">转身</button></div>
+      <div class="frame-tools"><button id="toggleFrames" type="button">暂停</button>
+        <input id="poseFrame" type="range" min="1" step="1" aria-label="动作帧">
+        <output id="frameNumber" for="poseFrame"></output></div>
+      <div class="sheet-links"><a href="${art.sheet}" target="_blank" rel="noopener">查看三行动作图 ↗</a>
+        <a id="saveSheet" href="${art.sheet}" download="${art.slug}-actions.png">下载 PNG 图集 ↓</a></div>
+      <p>${s.note}</p><div class="specimen-info">
+        <div><small>真实原型栖息环境</small><strong>${s.habitat}</strong></div>
+        <div><small>游戏中的互动</small><strong>${interaction}</strong></div></div>
+      <p class="small-note">出没海域 · ${s.maps.map(mid=>D.maps[mid].name).join('、')}<br>
+        ${s.en}${s.character?' · '+s.character:''} · ${save.seen.includes(id)?'已在旅途中遇见':'尚未在旅途中遇见'}</p></div>`,dialog=>{
+      const canvas=makeCanvas(760,320),slider=$('poseFrame'),toggle=$('toggleFrames'),number=$('frameNumber');
+      canvas.setAttribute('aria-label',s.name+'动作预览');$('specimenArt').appendChild(canvas);
+      const p={id,action:'swim',index:0,count:0,time:0,playing:!r.reduced,next:0,last:performance.now(),ready:false};
+      function paint(){
+        r.preview(canvas,id,p.action,p.index);slider.value=String(p.index+1);
+        number.value=String(p.index+1).padStart(2,'0')+' / '+String(p.count).padStart(2,'0');
+        toggle.textContent=p.playing?'暂停':'播放';
+      }
+      p.advance=now=>{
+        if(p.playing&&p.ready){p.time+=(now-p.last)/1000;p.index=OceanMotion.previewIndex(p.action,p.time,p.count);}
+        p.last=now;paint();
+      };
+      function select(action){
+        p.action=action;p.index=0;p.count=art.rows[action].length;p.time=0;p.last=performance.now();
+        slider.max=String(p.count);
+        dialog.querySelectorAll('[data-action]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.action===action)));
+        paint();
+      }
+      slider.oninput=()=>{p.playing=false;p.index=Number(slider.value)-1;p.time=p.index/(p.action==='turn'?4:p.action==='eat'?3.8:10);paint();};
+      toggle.onclick=()=>{p.playing=!p.playing;p.last=performance.now();paint();};
+      dialog.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=()=>select(btn.dataset.action));
+      if(!art.sheet.endsWith('.png'))$('saveSheet').onclick=async event=>{
+        event.preventDefault();
+        const item=await r.requestSheet(id,true).ready;
+        if(!item.image){notice('图集尚未载入，请稍后再试。');return;}
+        const bitmap=makeCanvas(item.image.naturalWidth,item.image.naturalHeight);
+        bitmap.getContext('2d').drawImage(item.image,0,0);
+        bitmap.toBlob(blob=>{
+          if(!blob){notice('未能导出图集，请打开原图保存。');return;}
+          const link=document.createElement('a'),url=URL.createObjectURL(blob);
+          link.href=url;link.download=art.slug+'-actions.png';document.body.appendChild(link);link.click();link.remove();
+          setTimeout(()=>URL.revokeObjectURL(url),30000);
+        },'image/png');
+      };
+      activePreview=p;select('swim');
+      r.requestSheet(id,true).ready.then(item=>{
+        if(activePreview!==p)return;
+        if(item.error){p.playing=false;notice('这张动作图未载入，请重新打开图鉴。');r.sheets.delete(id);}
+        else p.ready=true;
+        p.last=performance.now();paint();
+      });
+    });
+  }
+  async function startGame(level,mode='classic'){
+    if(!r.ready||loadingStage)return;
+    const token=++stageLoad;loadingStage=true;sound.unlock();closeDialog();
+    const map=D.maps[D.levels[level].map],selected=Number(save.playerChoice);
+    const player=D.classicPlayers.includes(selected)?selected:map.player;
+    const overlay=$('loading');overlay.style.opacity='1';overlay.classList.remove('hidden');
+    $('loadProgress').textContent='正在准备'+map.name+'的动作图集…';
+    try{
+      await r.prepareMap(map,player,(n,total)=>{
+        if(token===stageLoad)$('loadProgress').textContent=map.name+' · 生物图集 '+n+' / '+total;
+      });
+    }catch(error){
+      if(token===stageLoad){loadingStage=false;showView('worlds');overlay.classList.add('hidden');notice('海域素材未载入。请再选择一次关卡。');}
+      return;
+    }
+    if(token!==stageLoad)return;
+    loadingStage=false;overlay.classList.add('hidden');
+    view='play';$('header').classList.add('hidden');$('menus').classList.add('hidden');$('hud').classList.remove('hidden');
+    $('shade').classList.add('playing');$('shade').classList.remove('subpage');
+    mapChoice=map.id;save.lastLevel=level;persist();g.start(level,mode,player);
+    $('hudChapter').textContent=g.map.en+' / '+String(level+1).padStart(2,'0');
+    $('hudTitle').textContent=mode==='classic'?g.level.title:g.map.name+' · 自由探索';
+    $('encounterToast').classList.add('hidden');$('comboBox').classList.add('hidden');
   }
   function recordRun(won,stars=0){if(g.runSaved)return;g.runSaved=true;save.totalEaten+=g.eaten;save.bestChain=Math.max(save.bestChain,g.maxChain);save.best[g.level.id]=Math.max(save.best[g.level.id],g.score);if(won&&g.mode==='classic'){save.stars[g.level.id]=Math.max(save.stars[g.level.id],stars);save.lastLevel=Math.min(47,g.level.id+1)}persist();}
   function showPause(){openDialog('<div class="eyebrow">TAKE A BREATH</div><h2 id="dialogTitle">让海洋等你一会儿。</h2><p>'+g.map.name+' · '+g.level.title+'<br>分数 '+g.score.toLocaleString()+' · 已吞食 '+g.eaten+' 条</p><button id="resumeBtn" class="button primary">继续游动 <span>→</span></button><button id="restartBtn" class="button ghost">重新开始本关 <span>↻</span></button><button id="pauseSettings" class="button ghost">声音与画面设置 <span>⚙</span></button><button id="backToWorlds" class="button ghost">'+(g.mode==='explore'?'结束探索，返回海域':'返回海域选择')+' <span>↗</span></button><div class="page-footnote">Esc / P 继续</div>',()=>{$('resumeBtn').onclick=resumeGame;$('restartBtn').onclick=()=>{recordRun(false);startGame(g.level.id,g.mode)};$('pauseSettings').onclick=()=>showSettings(true);$('backToWorlds').onclick=()=>showView('worlds')},resumeGame)}
@@ -72,15 +156,53 @@
     const next=result.level<47;openDialog('<div class="eyebrow">'+(explore?'EXPLORATION COMPLETE':won?'LEVEL COMPLETE':'TRY AGAIN')+'</div><h2 id="dialogTitle">'+title+'</h2><p>'+g.map.name+' · '+g.level.title+'</p>'+(won?'<div class="result-stars">'+Array.from({length:3},(_,i)=>i<result.stars?'★':'☆').join('')+'</div>':'<p>'+(explore?'你可以随时选择新的海域继续探索。':g.remaining<=0?'时间耗尽。试着用吸食技能快速补满成长条。':'留意体形差异；冲刺可以帮助你脱离追逐。')+'</p>')+'<div class="result-stats"><div><b>'+result.score.toLocaleString()+'</b><small>本次分数</small></div><div><b>'+result.eaten+'</b><small>吞食数量</small></div><div><b>'+result.maxChain+'</b><small>最高连吃</small></div></div><button id="resultPrimary" class="button primary">'+(won&&next?'下一关':'再游一次')+' <span>→</span></button><button id="resultWorlds" class="button ghost">返回海域选择 <span>↗</span></button>',()=>{$('resultPrimary').onclick=()=>startGame(won&&next?result.level+1:result.level,g.mode);$('resultWorlds').onclick=()=>showView('worlds')},()=>showView('worlds'));
   }
   function showSettings(fromPause=false){
-    openDialog('<button class="dialog-close" aria-label="关闭设置">×</button><div class="eyebrow">MAKE IT YOUR OCEAN</div><h2 id="dialogTitle">声音与画面</h2><div class="setting-row"><div>水下音效<small>吞食、冲刺与成长提示音</small></div><button id="settingSound" class="toggle '+(save.settings.sound?'on':'')+'">'+(save.settings.sound?'已开启':'已关闭')+'</button></div><div class="setting-row"><div>音量</div><input id="volumeInput" type="range" min="0" max="100" value="'+Math.round(save.settings.volume*100)+'" aria-label="音量"></div><div class="setting-row"><div>细腻画面<small>动态鱼尾、光束与更多悬浮微粒</small></div><button id="settingQuality" class="toggle '+(save.settings.quality?'on':'')+'">'+(save.settings.quality?'高画质':'节能')+'</button></div><div class="setting-row"><div>附近鱼类提示<small>绿色标记可吞食，暖色标记危险</small></div><button id="settingLabels" class="toggle '+(save.settings.labels?'on':'')+'">'+(save.settings.labels?'显示':'隐藏')+'</button></div><div class="setting-row"><div>减少动态效果<small>关闭鱼尾摆动与漂浮光影</small></div><button id="settingMotion" class="toggle '+(save.settings.reduced?'on':'')+'">'+(save.settings.reduced?'已开启':'已关闭')+'</button></div><div class="divider"></div><div class="keys"><span><kbd>鼠标</kbd>移动 / 触控拖动</span><span><kbd>WASD</kbd>方向键移动</span><span><kbd>空格</kbd>冲刺 / 鼠标右键</span><span><kbd>E</kbd>吸食附近小鱼</span><span><kbd>Esc</kbd>暂停 / 继续</span><span><kbd>M</kbd>切换声音</span></div><div class="page-footnote">本地已记录 '+save.totalEaten+' 次吞食 · 最佳连吃 '+save.bestChain+'</div>',()=>{
-      $('settingSound').onclick=()=>{sound.unlock();save.settings.sound=!save.settings.sound;applySound();persist();showSettings(fromPause)};
-      $('volumeInput').oninput=e=>{save.settings.volume=+e.target.value/100;sound.volume=save.settings.volume;persist()};
-      $('settingQuality').onclick=()=>{save.settings.quality=!save.settings.quality;r.quality=save.settings.quality;r.resize();persist();showSettings(fromPause)};
-      $('settingLabels').onclick=()=>{save.settings.labels=!save.settings.labels;r.labels=save.settings.labels;persist();showSettings(fromPause)};
-      $('settingMotion').onclick=()=>{save.settings.reduced=!save.settings.reduced;r.reduced=save.settings.reduced;persist();showSettings(fromPause)};
+    const settings=save.settings;
+    const row=(name,detail,control)=>`<div class="setting-row"><div>${name}<small>${detail}</small></div>${control}</div>`;
+    const toggle=(id,on)=>`<button id="${id}" class="toggle ${on?'on':''}" aria-pressed="${on}">${on?'已开启':'已关闭'}</button>`;
+    const slider=(id,label,value)=>`<input id="${id}" type="range" min="0" max="100" value="${Math.round(value*100)}" aria-label="${label}">`;
+    const source=(slot,label)=>`<div class="audio-source"><div><strong>${label}</strong><small data-source="${slot}"></small></div><label class="file-button">选择文件<input type="file" data-file="${slot}" accept="audio/*,.mp3,.wav,.ogg,.m4a,.opus" aria-label="选择${label}文件"></label><button data-reset="${slot}" class="audio-reset">恢复内置</button></div>`;
+    const html='<button class="dialog-close" aria-label="关闭设置">×</button><div class="eyebrow">SOUND &amp; MOTION</div><h2 id="dialogTitle">声音与画面</h2>'
+      +row('游戏声音','M 键可随时切换',toggle('settingSound',settings.sound))
+      +row('总音量','控制音乐和所有音效',slider('volumeInput','总音量',settings.volume))
+      +row('海域配乐','随浅海、远洋和深海切换',toggle('settingMusic',settings.musicEnabled))
+      +row('音乐音量','背景配乐',slider('musicVolume','音乐音量',settings.musicVolume))
+      +row('音效音量','吞咽、冲刺与成长',slider('effectsVolume','音效音量',settings.effectsVolume))
+      +'<div class="sound-listen"><button id="listenMusic">试听配乐</button><button id="listenGulp">试听吞食</button><small id="musicStatus" aria-live="polite"></small></div>'
+      +'<details class="local-audio"><summary>替换本地音频</summary><p>选择有权使用的音频，供当前浏览器播放。配乐会循环，短音效用于吞食。</p>'+source('music','背景音乐')+source('gulp','吞食音效')+'</details>'
+      +row('细腻画面','鱼尾摆动、光束与海洋微粒',toggle('settingQuality',settings.quality))
+      +row('附近生物提示','绿色标记可吞食，暖色标记危险',toggle('settingLabels',settings.labels))
+      +row('减少动态效果','减少装饰性摆动与漂浮光影',toggle('settingMotion',settings.reduced))
+      +'<div class="keys"><span><kbd>鼠标</kbd>移动 / 触控拖动</span><span><kbd>WASD</kbd>方向键移动</span><span><kbd>空格</kbd>冲刺 / 鼠标右键</span><span><kbd>E</kbd>吸食附近小鱼</span><span><kbd>Esc</kbd>暂停 / 继续</span><span><kbd>M</kbd>切换声音</span></div><div class="page-footnote">本地已记录 '+save.totalEaten+' 次吞食 · 最佳连吃 '+save.bestChain+'</div>';
+    openDialog(html,d=>{
+      const bindToggle=(id,key,apply)=>{const el=$(id);el.onclick=()=>{
+        settings[key]=!settings[key];el.textContent=settings[key]?'已开启':'已关闭';el.classList.toggle('on',settings[key]);el.setAttribute('aria-pressed',settings[key]);apply();persist();
+      }};
+      bindToggle('settingSound','sound',()=>{sound.unlock();applySound()});
+      bindToggle('settingMusic','musicEnabled',()=>{sound.unlock();applySound()});
+      bindToggle('settingQuality','quality',()=>{r.quality=settings.quality;r.resize()});
+      bindToggle('settingLabels','labels',()=>r.labels=settings.labels);
+      bindToggle('settingMotion','reduced',()=>r.reduced=settings.reduced);
+      for(const [id,key] of [['volumeInput','volume'],['musicVolume','musicVolume'],['effectsVolume','effectsVolume']])$(id).oninput=e=>{settings[key]=+e.target.value/100;applySound();persist()};
+      const enableForPreview=music=>{if(!settings.sound)$('settingSound').click();if(music&&!settings.musicEnabled)$('settingMusic').click();sound.unlock()};
+      $('listenMusic').onclick=()=>{enableForPreview(true);sound.previewMusic(mapChoice)};
+      let sample=0;$('listenGulp').onclick=()=>{enableForPreview(false);sound.eat(1,[35,70,125][sample++%3])};
+      d.querySelectorAll('[data-file]').forEach(input=>{input.onchange=async()=>{
+        const f=input.files[0];if(!f)return;
+        try{const saved=await sound.importFile(input.dataset.file,f);if(saved!==null)notice(saved?'已应用本地音频':'音频已应用，本次浏览可用');}
+        catch(error){notice(error.message);}finally{input.value='';refreshAudioUI();}
+      }});
+      d.querySelectorAll('[data-reset]').forEach(button=>{button.onclick=async()=>{const saved=await sound.resetFile(button.dataset.reset);notice(saved?'已恢复内置音频':'本次已恢复内置音频');refreshAudioUI()}});
+      refreshAudioUI();
     },()=>fromPause?showPause():closeDialog());
   }
-  function showAbout(){openDialog('<button class="dialog-close" aria-label="关闭">×</button><div class="eyebrow">OCEAN FEAST · NATURE EDITION</div><h2 id="dialogTitle">关于这片海</h2><p>一款致敬《Feeding Frenzy》一代核心玩法的原创浏览器游戏。吞食小鱼、躲避大鱼，经历三段成长，完成 8 个海域的 48 道关卡。</p><p>72 种生物使用 AI 生成的写实自然史插画，参考真实生物的体形、鳞片和鳍部。它们并非严格的科学复原：体型比例、捕食关系、跨地域生物组合均按玩法调整；嘴部锚点随转向和成长移动；深海生物及照明采用艺术化呈现。</p><p>鲸鲨、座头鲸、宽吻海豚、海龟、翻车鱼、皇带鱼、吸血鬼乌贼及部分海底生物为安全环境生物。蓑鲉恢复为按相对体型可吞食的经典鱼类；水母仍是接触障碍。珍珠增加分数，蓝色气泡恢复冲刺并在闯关中增加 8 秒。</p><p>图鉴的“一代经典原型”筛选，将原版鱼类类别映射为真实生物参照，并不表示原作逐一指定了这些物种。可在海域页选择神仙鱼、蓑鲉、鮟鱇、海鲂或虎鲸作为主角。</p><div class="divider"></div><div class="eyebrow">继续了解真实海洋</div><div class="about-links"><a href="https://australian.museum/learn/animals/fishes/john-dory-zeus-faber/" target="_blank" rel="noopener">澳大利亚博物馆 · 海鲂</a><a href="https://www.mbari.org/education/animals-of-the-deep/" target="_blank" rel="noopener">MBARI · 深海生物</a><a href="https://www.montereybayaquarium.org/visit/exhibits/open-sea/" target="_blank" rel="noopener">蒙特雷湾水族馆 · 外海</a><a href="https://www.montereybayaquarium.org/visit/exhibits/kelp-forest" target="_blank" rel="noopener">海带森林</a><a href="https://www.montereybayaquarium.org/animals-the-ocean/animals-a-to-z/moon-jelly" target="_blank" rel="noopener">海月水母</a></div><p class="page-footnote">原创美术与程序 · 非官方作品 · 无需账号 · 浏览器本地存档</p>')}
+  function refreshAudioUI(){
+    const label=$('musicStatus');if(!label)return;label.textContent=sound.trackLabel()+' · '+sound.status;
+    $('listenMusic').textContent=sound.previewing?'停止试听':'试听配乐';
+    document.querySelectorAll('[data-source]').forEach(node=>{node.textContent=sound.personal[node.dataset.source]?.name||'内置原创音频'});
+    document.querySelectorAll('[data-reset]').forEach(button=>{button.disabled=!sound.personal[button.dataset.reset]});
+  }
+  sound.onChange=refreshAudioUI;
+  function showAbout(){openDialog('<button class="dialog-close" aria-label="关闭">×</button><div class="eyebrow">OCEAN FEAST · NATURE EDITION</div><h2 id="dialogTitle">关于这片海</h2><p>一款致敬《Feeding Frenzy》一代核心玩法的原创浏览器游戏。吞食小鱼、躲避大鱼，经历三段成长，完成 8 个海域的 48 道关卡。</p><p>96 种生物使用 AI 生成的写实自然史插画，参考真实生物的体形、鳞片和鳍部。它们并非严格的科学复原：体型比例、捕食关系、跨地域生物组合均按玩法调整；嘴部锚点随转向和成长移动；深海生物及照明采用艺术化呈现。</p><p>鲸鲨、座头鲸、宽吻海豚、海龟、翻车鱼、皇带鱼、吸血鬼乌贼及部分海底生物为安全环境生物。蓑鲉恢复为按相对体型可吞食的经典鱼类；水母仍是接触障碍。珍珠增加分数，蓝色气泡恢复冲刺并在闯关中增加 8 秒。</p><p>图鉴的“一代经典原型”筛选，将原版鱼类类别映射为真实生物参照，并不表示原作逐一指定了这些物种。可在海域页选择神仙鱼、蓑鲉、鮟鱇、海鲂或虎鲸作为主角。</p><p>每种生物都有独立动作素材。三首原创循环配乐随海域切换，吞咽声随猎物大小变化。可以在声音设置中替换本机音频。</p><div class="divider"></div><div class="eyebrow">继续了解真实海洋</div><div class="about-links"><a href="https://australian.museum/learn/animals/fishes/john-dory-zeus-faber/" target="_blank" rel="noopener">澳大利亚博物馆 · 海鲂</a><a href="https://www.mbari.org/education/animals-of-the-deep/" target="_blank" rel="noopener">MBARI · 深海生物</a><a href="https://www.montereybayaquarium.org/visit/exhibits/open-sea/" target="_blank" rel="noopener">蒙特雷湾水族馆 · 外海</a><a href="https://www.montereybayaquarium.org/visit/exhibits/kelp-forest" target="_blank" rel="noopener">海带森林</a><a href="https://www.montereybayaquarium.org/animals-the-ocean/animals-a-to-z/moon-jelly" target="_blank" rel="noopener">海月水母</a></div><p class="page-footnote">原创美术与程序 · 非官方作品 · 无需账号 · 浏览器本地存档</p>')}
   function updateHUD(force=false){
     const now=performance.now();if(!force&&now-lastUI<75)return;lastUI=now;const p=g.p;if(!p)return;
     $('hudScore').textContent=String(Math.round(g.score)).padStart(6,'0');$('hudHearts').innerHTML=Array.from({length:3},(_,i)=>i<p.lives?'♥':'<i>♥</i>').join(' ');$('hudHearts').setAttribute('aria-label','剩余 '+p.lives+' 条生命');
@@ -114,9 +236,10 @@
     if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','w','a','s','d',' ','e'].includes(key)){e.preventDefault();sound.unlock();if(key===' '&&!e.repeat)g.dash();else if(key==='e'&&!e.repeat)g.suck();else g.keys.add(key)}
   });
   window.addEventListener('keyup',e=>g.keys.delete(e.key.length===1?e.key.toLowerCase():e.key));
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)g.pause()});window.addEventListener('blur',()=>{if(g.state==='playing')g.pause()});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){sound.stopPreview();g.pause()}});window.addEventListener('blur',()=>{if(g.state==='playing')g.pause()});
   window.addEventListener('hashchange',()=>{const route=location.hash.slice(1);if(['home','worlds','codex'].includes(route))showView(route)});
-  let last=performance.now(),time=0;function frame(now){const dt=Math.min(.04,(now-last)/1000);last=now;time+=dt;if(r.ready){if(view==='play'&&g.p){g.update(dt);r.game(g,time)}else r.ambient(mapChoice,time,view==='home')}requestAnimationFrame(frame)}requestAnimationFrame(frame);
-  async function init(){try{await r.load((n,total)=>$('loadProgress').textContent='已准备 '+n+' / '+total+' 组海洋素材');buildRail();applySound();showView(location.hash.slice(1)||'home');$('loading').style.opacity='0';setTimeout(()=>$('loading').classList.add('hidden'),500);if(!storageAvailable)notice('浏览器存储不可用，进度暂不能保留。');}catch(err){$('loadProgress').textContent=err.message+'，请刷新重试。';const b=document.createElement('button');b.className='button primary';b.textContent='重新加载';b.onclick=()=>location.reload();$('loading').appendChild(b);console.error(err)}}
+  let last=performance.now(),time=0;function frame(now){const dt=Math.min(.04,(now-last)/1000);last=now;time+=dt;if(r.ready){if(view==='play'&&g.p){g.update(dt);r.game(g,g.elapsed)}else r.ambient(mapChoice,time,view==='home')}if(activePreview&&now>=activePreview.next){activePreview.next=now+1000/30;activePreview.advance(now);}
+    requestAnimationFrame(frame)}requestAnimationFrame(frame);
+  async function init(){try{sound.restore();await r.load((n,total)=>$('loadProgress').textContent='已准备 '+n+' / '+total+' 份海洋素材');buildRail();applySound();showView(location.hash.slice(1)||'home');$('loading').style.opacity='0';setTimeout(()=>{if(!loadingStage)$('loading').classList.add('hidden')},500);if(!storageAvailable)notice('浏览器存储不可用，进度暂不能保留。');}catch(err){$('loadProgress').textContent=err.message+'，请刷新重试。';const b=document.createElement('button');b.className='button primary';b.textContent='重新加载';b.onclick=()=>location.reload();$('loading').appendChild(b);console.error(err)}}
   init();
 })();

@@ -1,51 +1,52 @@
-/* Coordinates use the padded cutout of each animal, facing right. */
+/* Mouth and torso landmarks belong to the exact visible atlas frame. */
 window.OceanGeometry = (() => {
   const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
   const profiles = [];
-  for (const sheet of FaunaBounds.sheets) {
-    for (const sprite of sheet.sprites) {
-      const aspect = (sprite.bounds[3] + 4) / (sprite.bounds[2] + 4);
-      const [x, y, rx, ry] = sprite.body;
-      profiles[sprite.id] = {
-        aspect, mouth: sprite.mouth, body: sprite.body,
-        mouthReach: Math.hypot(sprite.mouth[0] - .5, (sprite.mouth[1] - .5) * aspect),
-        bodyReach: Math.hypot(Math.abs(x - .5) + rx, (Math.abs(y - .5) + ry) * aspect)
-      };
-    }
+  const motion = OceanMotion;
+  for (const sprite of OceanSpeciesAssets) {
+    const aspect = sprite.height / sprite.width;
+    const cells=Object.values(sprite.rows).flat();
+    profiles[sprite.id]={aspect,mouth:sprite.mouth,body:sprite.body,
+      mouthReach:Math.max(...cells.map(({mouth:[x,y]})=>Math.hypot(x-.5,(y-.5)*aspect))),
+      bodyReach:Math.max(...cells.map(({body:[x,y,rx,ry]})=>Math.hypot(Math.abs(x-.5)+rx,(Math.abs(y-.5)+ry)*aspect)))};
   }
   const anatomy = id => profiles[id];
   const radius = size => Math.max(2.2, size * .028);
 
   function angle(fish) {
     const pitch = (fish.vy || 0) / Math.max(70, Math.abs(fish.vx || 0));
-    return clamp(pitch, -.30, .30) * (fish.dir || 1);
+    return clamp(pitch, -.30, .30) * Math.cos(motion.yaw(fish));
   }
   function snapshot(fish) {
     const {id, x, y, size, dir = 1, vx = 0, vy = 0} = fish;
-    return {id, x, y, size, dir, vx, vy};
+    return {id,x,y,size,dir,vx,vy,yaw:motion.yaw(fish),gape:fish.gape||0,
+      phase:fish.phase||0,animClock:fish.animClock||0,biteTime:fish.biteTime||0,closing:fish.closing};
   }
-  function point(fish, nx, ny) {
-    const dx = (nx - .5) * fish.size * (fish.dir || 1);
-    const dy = (ny - .5) * fish.size * anatomy(fish.id).aspect;
-    const pitch = angle(fish), cos = Math.cos(pitch), sin = Math.sin(pitch);
-    return {x: fish.x + dx * cos - dy * sin, y: fish.y + dx * sin + dy * cos};
+  function point(fish,nx,ny,mirror=motion.frame(fish).mirror){
+    const dx=(nx-.5)*fish.size*(mirror?-1:1);
+    const dy=(ny-.5)*fish.size*anatomy(fish.id).aspect;
+    const pitch=angle(fish),cos=Math.cos(pitch),sin=Math.sin(pitch);
+    return {x:fish.x+dx*cos-dy*sin,y:fish.y+dx*sin+dy*cos};
   }
-  function mouth(fish) {
-    const center = point(fish, ...anatomy(fish.id).mouth);
-    return {...center, r: radius(fish.size)};
+  function mouth(fish){
+    const {cell,mirror}=motion.frame(fish);
+    return {...point(fish,cell.mouth[0],cell.mouth[1],mirror),r:radius(fish.size)};
   }
-  function body(fish) {
-    const profile = anatomy(fish.id), [x, y, rx, ry] = profile.body;
-    return {...point(fish, x, y), rx: rx * fish.size, ry: ry * fish.size * profile.aspect, angle: angle(fish)};
+  function body(fish){
+    const {cell,mirror}=motion.frame(fish),[x,y,rx,ry]=cell.body;
+    return {...point(fish,x,y,mirror),rx:rx*fish.size,ry:ry*fish.size*anatomy(fish.id).aspect,angle:angle(fish)};
   }
   function poseBetween(start, end, t) {
     const mix = (a, b) => a + (b - a) * t;
     return {id: end.id, dir: end.dir, x: mix(start.x, end.x), y: mix(start.y, end.y),
+      yaw: mix(motion.yaw(start), motion.yaw(end)), gape: mix(start.gape||0, end.gape||0),
+      animClock:mix(start.animClock||0,end.animClock||0),phase:end.phase||0,
+      biteTime:mix(start.biteTime||0,end.biteTime||0),closing:end.closing,
       size: mix(start.size, end.size), vx: mix(start.vx, end.vx), vy: mix(start.vy, end.vy)};
   }
   function beforeTurn(start, end) {
     // A sprite mirror is instant. Do not trace a bite through the fish's own belly.
-    return start.dir === end.dir ? start : {...start, dir: end.dir, vx: end.vx, vy: end.vy};
+    return Number.isFinite(end.yaw) || start.dir === end.dir ? start : {...start, dir:end.dir, yaw:motion.yaw(end), vx:end.vx, vy:end.vy};
   }
   function inBodyFrame(point, target) {
     const dx = point.x - target.x, dy = point.y - target.y;
@@ -72,15 +73,20 @@ window.OceanGeometry = (() => {
 
     const previousA = beforeTurn(startA, attacker), previousB = beforeTurn(startB, target);
     const pitchChange = Math.max(Math.abs(angle(attacker) - angle(previousA)), Math.abs(angle(target) - angle(previousB)));
-    const steps = Math.max(1, Math.ceil(pitchChange / .045));
-    let oldMouth = mouth(previousA), oldBody = body(previousB);
+    const yawChange=Math.max(Math.abs(motion.yaw(attacker)-motion.yaw(previousA)),Math.abs(motion.yaw(target)-motion.yaw(previousB)));
+    const steps=Math.max(1, Math.ceil(pitchChange/.045), Math.ceil(yawChange/.075));
+    let oldMouth=mouth(previousA), oldBody=body(previousB), oldFace=motion.biteSide(previousA);
     for (let i = 1; i <= steps; i++) {
       const t = i / steps;
-      const newMouth = mouth(i === steps ? attacker : poseBetween(previousA, attacker, t));
+      const nextPose=i===steps?attacker:poseBetween(previousA,attacker,t);
+      const newMouth=mouth(nextPose), newFace=motion.biteSide(nextPose);
       const newBody = body(i === steps ? target : poseBetween(previousB, target, t));
       const reachMouth = Math.max(oldMouth.r, newMouth.r);
-      if (segmentMeetsEllipse(inBodyFrame(oldMouth, oldBody), inBodyFrame(newMouth, newBody),
+      // Do not trace a bite between opposite sides or through an occluded mouth.
+      if (oldFace!==0 && oldFace===newFace &&
+          segmentMeetsEllipse(inBodyFrame(oldMouth, oldBody), inBodyFrame(newMouth, newBody),
           Math.max(oldBody.rx, newBody.rx) + reachMouth, Math.max(oldBody.ry, newBody.ry) + reachMouth)) return true;
+      oldFace = newFace;
       oldMouth = newMouth;
       oldBody = newBody;
     }

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#061c25">
-  <meta name="description" content="潜入八个写实海域，遇见七十二种海洋生物。海鲂归来，用嘴捕食，游到食物链的顶端。">
+  <meta name="description" content="潜入八个写实海域，遇见九十六种海洋生物。海鲂归来，用嘴捕食，游到食物链的顶端。">
   <title>深海食物链 · Ocean Feast</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" href="style.css">
@@ -15,17 +15,17 @@
   <div id="loading" role="status"><div class="loader-mark">◈</div><span>海洋正在苏醒</span><small id="loadProgress">正在准备海域与生物…</small></div>
   <header id="header">
     <a href="#home" class="brand" aria-label="深海食物链首页"><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M5 16 1 6 13 11C22 0 35 3 46 16 35 29 22 32 13 21L1 26z"/><circle cx="34" cy="13" r="2"/></svg><span>OCEAN FEAST<small>深海食物链</small></span></a>
-    <nav aria-label="主导航"><button data-view="home" class="nav active">启航</button><button data-view="worlds" class="nav">海域与关卡</button><button data-view="codex" class="nav">生物图鉴 <span>72</span></button></nav>
+    <nav aria-label="主导航"><button data-view="home" class="nav active">启航</button><button data-view="worlds" class="nav">海域与关卡</button><button data-view="codex" class="nav">生物图鉴 <span>96</span></button></nav>
     <div class="header-actions"><button id="soundBtn" class="round-btn" aria-label="开启声音" title="声音">♫</button><button id="settingsBtn" class="round-btn" aria-label="设置" title="设置"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16M8 4v6M16 14v6"/></svg></button></div>
   </header>
   <main id="menus">
     <section id="home" class="view active" aria-label="启航">
       <div class="hero-copy"><div class="eyebrow"><i></i> A LIVING OCEAN · 写实海洋生存</div><h1>小小的你，<br>大大的<span>海洋。</span></h1><p class="hero-intro">从珊瑚浅海，到光照不到的深渊。<br>追逐、吞食、成长，在每一次险中求生里，<br>找到属于你的食物链。</p>
         <div class="hero-actions"><button id="startBtn" class="button primary">开始旅程 <span>↗</span></button><button id="continueBtn" class="button ghost">自由探索 <span>→</span></button></div>
-        <div class="hero-specs"><span><b>08</b>独特海域</span><span><b>48</b>成长关卡</span><span><b>72</b>真实生物原型</span></div>
+        <div class="hero-specs"><span><b>08</b>独特海域</span><span><b>48</b>成长关卡</span><span><b>96</b>真实生物原型</span></div>
       </div>
       <div class="hero-specimen"><span class="crosshair">+</span><div><small>MEET YOUR OCEAN</small><strong id="heroSpecies">蓝刺尾鱼</strong><em id="heroLatin">Paracanthurus hepatus</em></div><span class="specimen-line"></span></div>
-      <div class="home-bottom"><div class="section-line"><span><i class="tiny-line"></i> 选择你的下一片海</span><button data-view="worlds" class="text-button">探索全部海域 <span>↗</span></button></div><div id="worldRail" class="world-rail"></div><div class="home-footer"><span>鼠标移动 · 空格冲刺 · E 吸食</span><button id="aboutBtn">关于这片海</button><span class="edition">NATURE EDITION / 2.1</span></div></div>
+      <div class="home-bottom"><div class="section-line"><span><i class="tiny-line"></i> 选择你的下一片海</span><button data-view="worlds" class="text-button">探索全部海域 <span>↗</span></button></div><div id="worldRail" class="world-rail"></div><div class="home-footer"><span>鼠标移动 · 空格冲刺 · E 吸食</span><button id="aboutBtn">关于这片海</button><span class="edition">NATURE EDITION / 2.3</span></div></div>
     </section>
     <section id="worlds" class="view scroll-view" aria-label="海域与关卡">
       <div class="page-heading"><div><div class="eyebrow">CHOOSE YOUR WATERS</div><h2>每一片海，都有新的故事。</h2><p>选择海域与关卡，开启下一段旅程。全部关卡均可直接体验。</p></div><div class="progress-stat"><b id="completedCount">00</b><span>/ 48<br>关卡已完成</span></div></div>
@@ -35,8 +35,8 @@
       <div class="page-footnote">✧ 星级由剩余生命、剩余时间与连吃表现决定 · 进度自动保存在当前浏览器</div>
     </section>
     <section id="codex" class="view scroll-view" aria-label="生物图鉴">
-      <div class="page-heading"><div><div class="eyebrow">THE FIELD GUIDE</div><h2>认识你的海洋邻居。</h2><p>海鲂归来，更多生命加入。点击卡片，认识它们。</p></div><div class="progress-stat"><b id="discoveredCount">00</b><span>/ 72<br>旅途中已遇见</span></div></div>
-      <div class="codex-toolbar"><div id="codexFilters" class="filter-group"><button data-filter="all" class="selected">全部生物</button><button data-filter="classic">一代经典原型</button><button data-filter="reef">礁区与近岸</button><button data-filter="pelagic">远洋与极地</button><button data-filter="deep">深水生物</button><button data-filter="seen">已遇见</button></div><label class="search-box"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="speciesSearch" placeholder="搜索名称或学名" type="search" aria-label="搜索生物"></label></div>
+      <div class="page-heading"><div><div class="eyebrow">THE FIELD GUIDE</div><h2>认识你的海洋邻居。</h2><p>点击生物，近看它的游动、摄食与转身。</p></div><div class="progress-stat"><b id="discoveredCount">00</b><span>/ 96<br>旅途中已遇见</span></div></div>
+      <div class="codex-toolbar"><div id="codexFilters" class="filter-group"><button data-filter="all" class="selected">全部生物</button><button data-filter="new">本次新增</button><button data-filter="classic">一代经典原型</button><button data-filter="reef">礁区与近岸</button><button data-filter="pelagic">远洋与极地</button><button data-filter="deep">深水生物</button><button data-filter="seen">已遇见</button></div><label class="search-box"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="speciesSearch" placeholder="搜索名称或学名" type="search" aria-label="搜索生物"></label></div>
       <div id="speciesGrid" class="species-grid"></div><p id="emptySpecies" class="empty hidden">这里还没有发现。去海洋中游一会儿吧。</p><div class="page-footnote">素材采用写实自然史插画风格；体型、分布与捕食规则为游戏体验作了艺术化调整。</div>
     </section>
   </main>
@@ -51,7 +51,9 @@
   <div id="dialogBackdrop" class="dialog-backdrop hidden"><section id="dialog" class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"></section></div>
   <div id="notice" role="status"></div>
   <script src="data.js"></script>
-  <script src="assets/fauna-bounds.js"></script>
+  <script src="assets/species/catalog.js"></script>
+  <script src="motion.js"></script>
+  <script src="audio.js"></script>
   <script src="geometry.js"></script>
   <script src="render.js"></script>
   <script src="engine.js"></script>

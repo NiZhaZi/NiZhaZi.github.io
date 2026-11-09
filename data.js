@@ -73,21 +73,45 @@ window.OceanData = (() => {
     ['大王具足虫','Giant isopod','Bathynomus giganteus','深水大陆坡海底','分节甲壳、复眼与多对步足。沿海底缓慢爬行。','bottom',[6,7], '#b1a9a8'],
     ['铠甲虾','Squat lobster','Munidopsis spp.','深水海底与部分热泉区域','淡色甲壳、细长螯足和折叠腹部，贴近底部活动。','bottom',[7], '#cfb9b0'],
     ['海猪','Sea pig','Scotoplanes spp.','深海软底','半透明的粉色海参，用管足在软泥上行走。游戏中仅作安全的海底环境生物。','neutral',[7], '#caa4bd'],
+    ['皇帝神仙鱼','Emperor angelfish','Pomacanthus imperator','热带珊瑚礁','成鱼体侧布满明亮的蓝黄横纹，眼部有深色面罩。','reef',[0,4], '#e5c866'],
+    ['斜带锉鳞鲀','Lagoon triggerfish','Rhinecanthus aculeatus','浅礁与沙质泻湖','吻端至眼周的蓝色细纹，与体侧黑色斜带组成清晰的图案。','reef',[0,2], '#c6ae7e'],
+    ['花斑连鳍鱼','Mandarinfish','Synchiropus splendidus','热带珊瑚礁底部','蓝绿色与橙色纹路布满小巧的身体，用宽胸鳍在礁面上活动。','bottom',[0,4], '#80c2b6'],
+    ['波纹唇鱼','Humphead wrasse','Cheilinus undulatus','热带礁坡与泻湖','又称苏眉。成鱼的大额隆起、厚唇和蓝绿色鳞片十分醒目。','hunter',[0,4], '#85b4a2'],
+    ['纵带胡椒鲷','Oriental sweetlips','Plectorhinchus vittatus','热带珊瑚礁','成鱼身体带有深浅相间的纵纹，黄色鳍面上散布黑点。','reef',[0,4], '#d2c082'],
+    ['日本松球鱼','Japanese pineconefish','Monocentris japonica','岩礁洞穴与礁坡','黄鳞边缘的黑色网纹像松果鳞片，下颌两侧具有发光器。','reef',[1,4], '#dbc17e'],
+    ['叶海龙','Leafy seadragon','Phycodurus eques','澳大利亚南部海藻床','叶片状附肢提供伪装，细长管状吻可迅速吸入小虾。','bottom',[1], '#b6c291'],
+    ['大西洋狼鱼','Atlantic wolffish','Anarhichas lupus','北大西洋冷水岩底','粗大的头部与明显的条带，颚部牙齿适于处理硬壳猎物。','hunter',[1,5], '#99a1ab'],
+    ['西印度洋矛尾鱼','West Indian Ocean coelacanth','Latimeria chalumnae','深水岩礁与洞穴','肉质偶鳍和三叶形尾部是它的辨识线索。以安全的环境生物出现。','neutral',[4,6], '#839eab'],
+    ['欧鲽','European plaice','Pleuronectes platessa','温冷水域沙泥底','褐色有眼侧带鲜明的橙红斑点，扁平身体紧贴海底。','bottom',[1,2,5], '#c8a07d'],
+    ['欧洲螯龙虾','European lobster','Homarus gammarus','东北大西洋礁底','深蓝褐色甲壳、长触角与两只大螯。捕食位置在头部螯足后方。','bottom',[1,4], '#8aa5a5'],
+    ['雀尾螳螂虾','Peacock mantis shrimp','Odontodactylus scyllarus','热带礁区砂石洞穴','明亮的绿蓝甲壳、突出复眼和匀称的捕捉附肢。','bottom',[0,2], '#86c6a8'],
+    ['芭蕉旗鱼','Indo-Pacific sailfish','Istiophorus platypterus','热带与亚热带外海','高大的帆状背鳍与细长吻部，口部位于长吻根部。','hunter',[3], '#85a8c4'],
+    ['剑鱼','Broadbill swordfish','Xiphias gladius','温暖外海与深水','上颌延伸成扁长的剑形，粗壮身体前方有高大的第一背鳍。','hunter',[3,6], '#8fa9b5'],
+    ['豹纹三齿鲨','Leopard shark','Triakis semifasciata','东北太平洋近岸浅水','灰色体侧带深色鞍斑与散点，嘴位于吻部下方。','apex',[1,2], '#acaa99'],
+    ['格陵兰睡鲨','Greenland shark','Somniosus microcephalus','北极与北大西洋深水','灰褐色身体和短钝的吻，宽大的胸鳍帮助它缓缓巡游。','apex',[5,6], '#99a7a8'],
+    ['南极犬牙鱼','Antarctic toothfish','Dissostichus mawsoni','南大洋冷水大陆架','大头、宽口与粗壮躯干，灰褐体表带斑驳花纹。','hunter',[5], '#9da6ab'],
+    ['南极磷虾','Antarctic krill','Euphausia superba','南大洋上层水域','粉红半透明的甲壳与长触角。它在极地海域以小型猎物出现。','school',[5], '#d3adae'],
+    ['长吻帆蜥鱼','Longnose lancetfish','Alepisaurus ferox','远洋中层水域','细长身躯、帆状背鳍和长牙，穿行于外海与暮光水域。','deep',[3,6], '#99abb7'],
+    ['斑点银鲛','Spotted ratfish','Hydrolagus colliei','东北太平洋大陆架与大陆坡','银褐体色带浅斑，眼睛较大，尾部纤细如鞭。','deep',[1,6], '#aeb4ab'],
+    ['大西洋足球鮟鱇','Atlantic footballfish','Himantolophus groenlandicus','远洋深水','雌鱼身体圆厚、皮肤多突起，吻上方有诱饵器，大口向前张开。','deep',[6,7], '#a59ba8'],
+    ['小飞象章鱼','Dumbo octopus','Grimpoteuthis spp.','远洋深水与近底水域','头部两侧有像耳朵的鳍，腕之间有蹼。游戏中可安全观察。','neutral',[6,7], '#baa6bb'],
+    ['巨螯蟹','Japanese spider crab','Macrocheira kaempferi','日本近海大陆架与大陆坡','橙白色长步足从小而圆的甲壳伸出，沿海底移动。','bottom',[4,6], '#c69c8d'],
+    ['黑吞噬鱼','Black swallower','Chiasmodon niger','远洋深海','黑色身体与宽大的颌，腹部皮肤可扩张以容纳猎物。','deep',[6,7], '#9ca2ac'],
   ];
   const classicCharacters={37:'Andy',8:'Leon',35:'Eddie',36:'J.D.',31:'Orville'};
   const originals=new Set([4,5,8,9,17,18,19,26,31,35,36,37,38,39,40,41,42]);
-  const benthic=new Set([22,47,48,49,50,52,53,69,70,71]),rigid=new Set([28,33,49,50,51,52,53,54,59,67,68,69,70,71,34]);
-  const species = rows.map((r,id)=>({id,name:r[0],en:r[1],latin:r[2],habitat:r[3],note:r[4],role:r[5],maps:r[6],color:r[7],sheet:Math.floor(id/18),cell:id%18,classic:originals.has(id),character:classicCharacters[id]||'',benthic:benthic.has(id),rigid:rigid.has(id)}));
+  const benthic=new Set([22,47,48,49,50,52,53,69,70,71,74,78,81,82,83,94]),rigid=new Set([28,33,49,50,51,52,53,54,59,67,68,69,70,71,34]);
+  const species = rows.map((r,id)=>({id,name:r[0],en:r[1],latin:r[2],habitat:r[3],note:r[4],role:r[5],maps:r[6],color:r[7],classic:originals.has(id),character:classicCharacters[id]||'',benthic:benthic.has(id),rigid:rigid.has(id)}));
   const classicPlayers=[37,8,35,36,31];
   const maps = [
-    {id:0,name:'珊瑚浅海',en:'CORAL LAGOON',depth:'08 — 30 M',color:'#64dfcd',desc:'日光穿过清澈海水。穿行珊瑚之间，从一条小鱼开始。',player:37,small:[0,1,3,4,5,6,40,45,49],medium:[7,8,9,13,37,38,41,42,44,46],large:[14,15,17,43],predators:[24,17],hazards:[33],ambient:[28,29,27,52,53],current:0,dark:0,stages:['初入浅海','珊瑚间隙','银色鱼群','暗礁猎手','潮汐盛宴','礁区之王']},
-    {id:1,name:'海带森林',en:'KELP FOREST',depth:'15 — 45 M',color:'#b3cd83',desc:'海带随浪摇曳。沿着光柱游动，小心林间悄然靠近的身影。',player:36,small:[0,1,2,12,40],medium:[10,11,22,36,47,48,51],large:[11,20,36,50],predators:[26,17],hazards:[33],ambient:[30],current:12,dark:0,stages:['林间微光','摇曳长廊','猎手的影子','金色波纹','逆流前行','森林领主']},
-    {id:2,name:'红树林河口',en:'MANGROVE ESTUARY',depth:'02 — 15 M',color:'#d5c38c',desc:'根系围成隐秘的育幼场。顺应河口潮流，寻找成群的小鱼。',player:11,small:[0,1,3,34,40,49],medium:[11,13,21,22,38,46,51],large:[15,17,50],predators:[17,24],hazards:[33],ambient:[29,30,53],current:28,dark:0,stages:['根系迷宫','涨潮时分','河口快游','沙洲伏击','银鳞漩涡','潮间霸主']},
-    {id:3,name:'蔚蓝远洋',en:'THE OPEN BLUE',depth:'30 — 180 M',color:'#79c9ef',desc:'离开海岸，进入无垠的蓝。金枪鱼、鲨鱼与远方的海洋巨兽。',player:17,small:[0,1,2,12],medium:[12,15,16,18],large:[17,18,19,39],predators:[24,25,26,55,56],hazards:[33],ambient:[27,28,30,32,54,58],current:18,dark:0,stages:['离岸航线','追逐蓝光','金枪鱼风暴','巨兽来访','远洋狂潮','蓝海王者']},
-    {id:4,name:'沉船遗迹',en:'THE LOST WRECK',depth:'40 — 100 M',color:'#a5bbc7',desc:'被海洋收藏的遗迹。石斑鱼隐入船舱，蓑鲉守候在暗处。',player:36,small:[0,1,6,34,40,45],medium:[8,13,14,36,37,43,47,48,51,59],large:[14,17,23,36,50],predators:[17,25],hazards:[33],ambient:[29],current:6,dark:.16,stages:['无声甲板','锈色回廊','船舱藏影','海底宝藏','残骸追逐','遗迹守望']},
-    {id:5,name:'极地冰海',en:'POLAR WATERS',depth:'10 — 150 M',color:'#b4e3ec',desc:'浮冰之下，冷蓝色的世界依然生机勃勃。留意虎鲸的巡游路线。',player:31,small:[0,1,2],medium:[20,21,22,12],large:[19,20,21,48],predators:[26,31,55],hazards:[33],ambient:[32],current:22,dark:.07,stages:['冰下之光','寒流鱼群','蓝色裂隙','虎鲸航迹','冰海竞速','极境生存']},
-    {id:6,name:'暮光水域',en:'THE TWILIGHT ZONE',depth:'200 — 1,000 M',color:'#9eafe4',desc:'日光渐渐退去，生物微光浮现。视野收窄，保持耐心。',player:60,small:[62,63,66],medium:[35,59,60,62,64,66,69],large:[35,60,61,64,65],predators:[56,57,68],hazards:[],ambient:[54,58,67],current:8,dark:.32,stages:['光的边缘','海洋之雪','微光猎手','无声迁徙','幽蓝脉冲','暮光之主']},
-    {id:7,name:'深渊热泉',en:'THE ABYSS',depth:'2,000 M +',color:'#bca6df',desc:'沿着幽微热泉，遇见大王具足虫、铠甲虾与海猪。深水猎手穿过暗处。',player:35,small:[62,63,70],medium:[35,60,64,69,70],large:[35,60,61,64,65],predators:[57,65,68],hazards:[],ambient:[67,71],current:10,dark:.43,stages:['深渊入口','黑色烟囱','热泉边缘','最后的光','寂静狂潮','深海食物链']},
+    {id:0,name:'珊瑚浅海',en:'CORAL LAGOON',depth:'08 — 30 M',color:'#64dfcd',desc:'日光穿过清澈海水。穿行珊瑚之间，从一条小鱼开始。',player:37,small:[0,1,3,4,5,6,40,45,49,74,83],medium:[7,8,9,13,37,38,41,42,44,46,72,73,76],large:[14,15,17,43,75],predators:[24,17],hazards:[33],ambient:[28,29,27,52,53],current:0,dark:0,stages:['初入浅海','珊瑚间隙','银色鱼群','暗礁猎手','潮汐盛宴','礁区之王']},
+    {id:1,name:'海带森林',en:'KELP FOREST',depth:'15 — 45 M',color:'#b3cd83',desc:'海带随浪摇曳。沿着光柱游动，小心林间悄然靠近的身影。',player:36,small:[0,1,2,12,40,77,78],medium:[10,11,22,36,47,48,51,81,82,91],large:[11,20,36,50,79],predators:[26,17,86],hazards:[33],ambient:[30],current:12,dark:0,stages:['林间微光','摇曳长廊','猎手的影子','金色波纹','逆流前行','森林领主']},
+    {id:2,name:'红树林河口',en:'MANGROVE ESTUARY',depth:'02 — 15 M',color:'#d5c38c',desc:'根系围成隐秘的育幼场。顺应河口潮流，寻找成群的小鱼。',player:11,small:[0,1,3,34,40,49,83],medium:[11,13,21,22,38,46,51,73,81],large:[15,17,50],predators:[17,24,86],hazards:[33],ambient:[29,30,53],current:28,dark:0,stages:['根系迷宫','涨潮时分','河口快游','沙洲伏击','银鳞漩涡','潮间霸主']},
+    {id:3,name:'蔚蓝远洋',en:'THE OPEN BLUE',depth:'30 — 180 M',color:'#79c9ef',desc:'离开海岸，进入无垠的蓝。金枪鱼、鲨鱼与远方的海洋巨兽。',player:17,small:[0,1,2,12],medium:[12,15,16,18],large:[17,18,19,39,84,85,90],predators:[24,25,26,55,56,84,85],hazards:[33],ambient:[27,28,30,32,54,58],current:18,dark:0,stages:['离岸航线','追逐蓝光','金枪鱼风暴','巨兽来访','远洋狂潮','蓝海王者']},
+    {id:4,name:'沉船遗迹',en:'THE LOST WRECK',depth:'40 — 100 M',color:'#a5bbc7',desc:'被海洋收藏的遗迹。石斑鱼隐入船舱，蓑鲉守候在暗处。',player:36,small:[0,1,6,34,40,45,74,77],medium:[8,13,14,36,37,43,47,48,51,59,72,76,82,94],large:[14,17,23,36,50,75],predators:[17,25],hazards:[33],ambient:[29,80],current:6,dark:.16,stages:['无声甲板','锈色回廊','船舱藏影','海底宝藏','残骸追逐','遗迹守望']},
+    {id:5,name:'极地冰海',en:'POLAR WATERS',depth:'10 — 150 M',color:'#b4e3ec',desc:'浮冰之下，冷蓝色的世界依然生机勃勃。留意虎鲸的巡游路线。',player:31,small:[0,1,2,89,89],medium:[20,21,22,12,81,88],large:[19,20,21,48,79,88],predators:[26,31,55,87],hazards:[33],ambient:[32],current:22,dark:.07,stages:['冰下之光','寒流鱼群','蓝色裂隙','虎鲸航迹','冰海竞速','极境生存']},
+    {id:6,name:'暮光水域',en:'THE TWILIGHT ZONE',depth:'200 — 1,000 M',color:'#9eafe4',desc:'日光渐渐退去，生物微光浮现。视野收窄，保持耐心。',player:60,small:[62,63,66],medium:[35,59,60,62,64,66,69,91,92,95,94],large:[35,60,61,64,65,85,90,92],predators:[56,57,68,87],hazards:[],ambient:[54,58,67,80,93],current:8,dark:.32,stages:['光的边缘','海洋之雪','微光猎手','无声迁徙','幽蓝脉冲','暮光之主']},
+    {id:7,name:'深渊热泉',en:'THE ABYSS',depth:'2,000 M +',color:'#bca6df',desc:'沿着幽微热泉，遇见大王具足虫、铠甲虾与海猪。深水猎手穿过暗处。',player:35,small:[62,63,70,95],medium:[35,60,64,69,70,92,95],large:[35,60,61,64,65,92,95],predators:[57,65,68],hazards:[],ambient:[67,71,93],current:10,dark:.43,stages:['深渊入口','黑色烟囱','热泉边缘','最后的光','寂静狂潮','深海食物链']},
   ];
   for(const s of species){
     s.maps=maps.filter(m=>['small','medium','large','predators','hazards','ambient'].some(pool=>m[pool].includes(s.id))).map(m=>m.id);
