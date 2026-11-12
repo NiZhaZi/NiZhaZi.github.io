@@ -1,97 +1,97 @@
-﻿ID,中文名,英文名,学名,动作图集,封面,Eat 帧数,Swim 帧数,Turn 帧数
-0,欧洲鳀,European anchovy,Engraulis encrasicolus,assets/species/000-anchovy/sheet.png,assets/species/000-anchovy/poster.webp,5,14,5
-1,欧洲沙丁鱼,European sardine,Sardina pilchardus,assets/species/001-sardine/sheet.png,assets/species/001-sardine/poster.webp,5,14,5
-2,大西洋鲱,Atlantic herring,Clupea harengus,assets/species/002-herring/sheet.png,assets/species/002-herring/poster.webp,5,14,5
-3,眼斑双锯鱼,Clownfish,Amphiprion ocellaris,assets/species/003-clownfish/sheet.png,assets/species/003-clownfish/poster.webp,5,14,5
-4,蓝刺尾鱼,Blue tang,Paracanthurus hepatus,assets/species/004-blue-tang/sheet.png,assets/species/004-blue-tang/poster.webp,5,14,5
-5,黄高鳍刺尾鱼,Yellow tang,Zebrasoma flavescens,assets/species/005-yellow-tang/sheet.png,assets/species/005-yellow-tang/poster.webp,5,14,5
-6,镊口鱼,Copperband butterflyfish,Chelmon rostratus,assets/species/006-butterflyfish/sheet.png,assets/species/006-butterflyfish/poster.webp,5,14,5
-7,女王神仙鱼,Queen angelfish,Holacanthus ciliaris,assets/species/007-angelfish/sheet.png,assets/species/007-angelfish/poster.webp,5,14,5
-8,蓑鲉,Red lionfish,Pterois volitans,assets/species/008-lionfish/sheet.png,assets/species/008-lionfish/poster.webp,5,14,5
-9,虹彩鹦嘴鱼,Rainbow parrotfish,Scarus guacamaia,assets/species/009-parrotfish/sheet.png,assets/species/009-parrotfish/poster.webp,5,14,5
-10,斑点隆头鱼,Ballan wrasse,Labrus bergylta,assets/species/010-wrasse/sheet.png,assets/species/010-wrasse/poster.webp,5,14,5
-11,欧洲海鲈,European sea bass,Dicentrarchus labrax,assets/species/011-sea-bass/sheet.png,assets/species/011-sea-bass/poster.webp,5,14,5
-12,大西洋鲭,Atlantic mackerel,Scomber scombrus,assets/species/012-mackerel/sheet.png,assets/species/012-mackerel/poster.webp,5,14,5
-13,红笛鲷,Northern red snapper,Lutjanus campechanus,assets/species/013-red-snapper/sheet.png,assets/species/013-red-snapper/poster.webp,5,14,5
-14,褐点石斑鱼,Brown-marbled grouper,Epinephelus fuscoguttatus,assets/species/014-grouper/sheet.png,assets/species/014-grouper/poster.webp,5,14,5
-15,珍鲹,Giant trevally,Caranx ignobilis,assets/species/015-trevally/sheet.png,assets/species/015-trevally/poster.webp,5,14,5
-16,鲯鳅,Mahi-mahi,Coryphaena hippurus,assets/species/016-mahi-mahi/sheet.png,assets/species/016-mahi-mahi/poster.webp,5,14,5
-17,大魣,Great barracuda,Sphyraena barracuda,assets/species/017-barracuda/sheet.png,assets/species/017-barracuda/poster.webp,5,14,5
-18,黄鳍金枪鱼,Yellowfin tuna,Thunnus albacares,assets/species/018-yellowfin-tuna/sheet.png,assets/species/018-yellowfin-tuna/poster.webp,5,14,5
-19,大西洋蓝鳍金枪鱼,Atlantic bluefin tuna,Thunnus thynnus,assets/species/019-bluefin-tuna/sheet.png,assets/species/019-bluefin-tuna/poster.webp,5,14,5
-20,大西洋鳕,Atlantic cod,Gadus morhua,assets/species/020-cod/sheet.png,assets/species/020-cod/poster.webp,5,14,5
-21,大西洋鲑,Atlantic salmon,Salmo salar,assets/species/021-salmon/sheet.png,assets/species/021-salmon/poster.webp,5,14,5
-22,牙鲆,Olive flounder,Paralichthys olivaceus,assets/species/022-flounder/sheet.png,assets/species/022-flounder/poster.webp,5,14,5
-23,绿裸胸鳝,Green moray,Gymnothorax funebris,assets/species/023-moray/sheet.png,assets/species/023-moray/poster.webp,5,14,5
-24,黑鳍礁鲨,Blacktip reef shark,Carcharhinus melanopterus,assets/species/024-reef-shark/sheet.png,assets/species/024-reef-shark/poster.webp,5,14,5
-25,路氏双髻鲨,Scalloped hammerhead,Sphyrna lewini,assets/species/025-hammerhead/sheet.png,assets/species/025-hammerhead/poster.webp,5,14,5
-26,大白鲨,Great white shark,Carcharodon carcharias,assets/species/026-great-white/sheet.png,assets/species/026-great-white/poster.webp,5,14,5
-27,鲸鲨,Whale shark,Rhincodon typus,assets/species/027-whale-shark/sheet.png,assets/species/027-whale-shark/poster.webp,5,14,5
-28,双吻前口蝠鲼,Oceanic manta ray,Mobula birostris,assets/species/028-manta-ray/sheet.png,assets/species/028-manta-ray/poster.webp,5,14,5
-29,绿海龟,Green sea turtle,Chelonia mydas,assets/species/029-sea-turtle/sheet.png,assets/species/029-sea-turtle/poster.webp,5,14,5
-30,宽吻海豚,Bottlenose dolphin,Tursiops truncatus,assets/species/030-dolphin/sheet.png,assets/species/030-dolphin/poster.webp,5,14,5
-31,虎鲸,Orca,Orcinus orca,assets/species/031-orca/sheet.png,assets/species/031-orca/poster.webp,5,14,5
-32,座头鲸,Humpback whale,Megaptera novaeangliae,assets/species/032-humpback/sheet.png,assets/species/032-humpback/poster.webp,5,14,5
-33,海月水母,Moon jelly,Aurelia spp.,assets/species/033-jellyfish/sheet.png,assets/species/033-jellyfish/poster.webp,5,14,5
-34,莱氏拟乌贼,Bigfin reef squid,Sepioteuthis lessoniana,assets/species/034-squid/sheet.png,assets/species/034-squid/poster.webp,5,14,5
-35,约氏黑角鮟鱇,Black seadevil,Melanocetus johnsonii,assets/species/035-anglerfish/sheet.png,assets/species/035-anglerfish/poster.webp,5,14,5
-36,海鲂,John Dory,Zeus faber,assets/species/036-john-dory/sheet.png,assets/species/036-john-dory/poster.webp,5,14,5
-37,蓝环神仙鱼,Blue-ringed angelfish,Pomacanthus annularis,assets/species/037-blue-ringed-angelfish/sheet.png,assets/species/037-blue-ringed-angelfish/poster.webp,5,14,5
-38,叉鼻鲀（黄色型）,Guineafowl puffer,Arothron meleagris,assets/species/038-yellow-guineafowl-puffer/sheet.png,assets/species/038-yellow-guineafowl-puffer/poster.webp,5,14,5
-39,大西洋蓝枪鱼,Atlantic blue marlin,Makaira nigricans,assets/species/039-blue-marlin/sheet.png,assets/species/039-blue-marlin/poster.webp,5,14,5
-40,地中海银汉鱼,Mediterranean sand smelt,Atherina hepsetus,assets/species/040-sand-smelt/sheet.png,assets/species/040-sand-smelt/poster.webp,5,14,5
-41,白胸刺尾鱼,Powder blue surgeonfish,Acanthurus leucosternon,assets/species/041-powder-blue-tang/sheet.png,assets/species/041-powder-blue-tang/poster.webp,5,14,5
-42,黄尾高鳍刺尾鱼,Yellowtail purple tang,Zebrasoma xanthurum,assets/species/042-purple-tang/sheet.png,assets/species/042-purple-tang/poster.webp,5,14,5
-43,密斑刺鲀,Spot-fin porcupinefish,Diodon hystrix,assets/species/043-porcupinefish/sheet.png,assets/species/043-porcupinefish/poster.webp,5,14,5
-44,角镰鱼,Moorish idol,Zanclus cornutus,assets/species/044-moorish-idol/sheet.png,assets/species/044-moorish-idol/poster.webp,5,14,5
-45,紫金鲈,Royal gramma,Gramma loreto,assets/species/045-royal-gramma/sheet.png,assets/species/045-royal-gramma/poster.webp,5,14,5
-46,角箱鲀,Longhorn cowfish,Lactoria cornuta,assets/species/046-longhorn-cowfish/sheet.png,assets/species/046-longhorn-cowfish/poster.webp,5,14,5
-47,条纹羊鱼,Striped red mullet,Mullus surmuletus,assets/species/047-red-mullet/sheet.png,assets/species/047-red-mullet/poster.webp,5,14,5
-48,蓝鳍鲂鮄,Bluefin gurnard,Chelidonichthys kumu,assets/species/048-bluefin-gurnard/sheet.png,assets/species/048-bluefin-gurnard/poster.webp,5,14,5
-49,长吻海马,Longsnout seahorse,Hippocampus reidi,assets/species/049-longsnout-seahorse/sheet.png,assets/species/049-longsnout-seahorse/poster.webp,5,14,5
-50,普通章鱼,Common octopus,Octopus vulgaris,assets/species/050-common-octopus/sheet.png,assets/species/050-common-octopus/poster.webp,5,14,5
-51,欧洲乌贼,Common cuttlefish,Sepia officinalis,assets/species/051-common-cuttlefish/sheet.png,assets/species/051-common-cuttlefish/poster.webp,5,14,5
-52,大砗磲,Giant clam,Tridacna gigas,assets/species/052-giant-clam/sheet.png,assets/species/052-giant-clam/poster.webp,5,14,5
-53,蓝指海星,Blue sea star,Linckia laevigata,assets/species/053-blue-sea-star/sheet.png,assets/species/053-blue-sea-star/poster.webp,5,14,5
-54,翻车鱼,Ocean sunfish,Mola mola,assets/species/054-ocean-sunfish/sheet.png,assets/species/054-ocean-sunfish/poster.webp,5,14,5
-55,浅海长尾鲨,Common thresher shark,Alopias vulpinus,assets/species/055-common-thresher-shark/sheet.png,assets/species/055-common-thresher-shark/poster.webp,5,14,5
-56,大青鲨,Blue shark,Prionace glauca,assets/species/056-blue-shark/sheet.png,assets/species/056-blue-shark/poster.webp,5,14,5
-57,欧氏尖吻鲛,Goblin shark,Mitsukurina owstoni,assets/species/057-goblin-shark/sheet.png,assets/species/057-goblin-shark/poster.webp,5,14,5
-58,皇带鱼,Giant oarfish,Regalecus glesne,assets/species/058-giant-oarfish/sheet.png,assets/species/058-giant-oarfish/poster.webp,5,14,5
-59,鹦鹉螺,Chambered nautilus,Nautilus pompilius,assets/species/059-chambered-nautilus/sheet.png,assets/species/059-chambered-nautilus/poster.webp,5,14,5
-60,太平洋蝰鱼,Pacific viperfish,Chauliodus macouni,assets/species/060-pacific-viperfish/sheet.png,assets/species/060-pacific-viperfish/poster.webp,5,14,5
-61,大西洋黑巨口鱼,Black dragonfish,Idiacanthus atlanticus,assets/species/061-black-dragonfish/sheet.png,assets/species/061-black-dragonfish/poster.webp,5,14,5
-62,半裸银斧鱼,Half-naked hatchetfish,Argyropelecus hemigymnus,assets/species/062-half-naked-hatchetfish/sheet.png,assets/species/062-half-naked-hatchetfish/poster.webp,5,14,5
-63,斑点灯笼鱼,Spotted lanternfish,Myctophum punctatum,assets/species/063-spotted-lanternfish/sheet.png,assets/species/063-spotted-lanternfish/poster.webp,5,14,5
-64,角高体金眼鲷,Common fangtooth,Anoplogaster cornuta,assets/species/064-common-fangtooth/sheet.png,assets/species/064-common-fangtooth/poster.webp,5,14,5
-65,宽咽鱼,Pelican gulper eel,Eurypharynx pelecanoides,assets/species/065-pelican-gulper-eel/sheet.png,assets/species/065-pelican-gulper-eel/poster.webp,5,14,5
-66,管眼鱼,Barreleye,Macropinna microstoma,assets/species/066-barreleye/sheet.png,assets/species/066-barreleye/poster.webp,5,14,5
-67,吸血鬼乌贼,Vampire squid,Vampyroteuthis infernalis,assets/species/067-vampire-squid/sheet.png,assets/species/067-vampire-squid/poster.webp,5,14,5
-68,大王乌贼,Giant squid,Architeuthis dux,assets/species/068-giant-squid/sheet.png,assets/species/068-giant-squid/poster.webp,5,14,5
-69,大王具足虫,Giant isopod,Bathynomus giganteus,assets/species/069-giant-isopod/sheet.png,assets/species/069-giant-isopod/poster.webp,5,14,5
-70,铠甲虾,Squat lobster,Munidopsis spp.,assets/species/070-squat-lobster/sheet.png,assets/species/070-squat-lobster/poster.webp,5,14,5
-71,海猪,Sea pig,Scotoplanes spp.,assets/species/071-sea-pig/sheet.png,assets/species/071-sea-pig/poster.webp,5,14,5
-72,皇帝神仙鱼,Emperor angelfish,Pomacanthus imperator,assets/species/072-emperor-angelfish/sheet.png,assets/species/072-emperor-angelfish/poster.webp,5,14,5
-73,斜带锉鳞鲀,Lagoon triggerfish,Rhinecanthus aculeatus,assets/species/073-picasso-triggerfish/sheet.png,assets/species/073-picasso-triggerfish/poster.webp,5,14,5
-74,花斑连鳍鱼,Mandarinfish,Synchiropus splendidus,assets/species/074-mandarinfish/sheet.png,assets/species/074-mandarinfish/poster.webp,5,14,5
-75,波纹唇鱼,Humphead wrasse,Cheilinus undulatus,assets/species/075-humphead-wrasse/sheet.png,assets/species/075-humphead-wrasse/poster.webp,5,14,5
-76,纵带胡椒鲷,Oriental sweetlips,Plectorhinchus vittatus,assets/species/076-oriental-sweetlips/sheet.png,assets/species/076-oriental-sweetlips/poster.webp,5,14,5
-77,日本松球鱼,Japanese pineconefish,Monocentris japonica,assets/species/077-japanese-pineconefish/sheet.png,assets/species/077-japanese-pineconefish/poster.webp,5,14,5
-78,叶海龙,Leafy seadragon,Phycodurus eques,assets/species/078-leafy-seadragon/sheet.png,assets/species/078-leafy-seadragon/poster.webp,5,14,5
-79,大西洋狼鱼,Atlantic wolffish,Anarhichas lupus,assets/species/079-atlantic-wolffish/sheet.png,assets/species/079-atlantic-wolffish/poster.webp,5,14,5
-80,西印度洋矛尾鱼,West Indian Ocean coelacanth,Latimeria chalumnae,assets/species/080-west-indian-ocean-coelacanth/sheet.png,assets/species/080-west-indian-ocean-coelacanth/poster.webp,5,14,5
-81,欧鲽,European plaice,Pleuronectes platessa,assets/species/081-european-plaice/sheet.png,assets/species/081-european-plaice/poster.webp,5,14,5
-82,欧洲螯龙虾,European lobster,Homarus gammarus,assets/species/082-european-lobster/sheet.png,assets/species/082-european-lobster/poster.webp,5,14,5
-83,雀尾螳螂虾,Peacock mantis shrimp,Odontodactylus scyllarus,assets/species/083-peacock-mantis-shrimp/sheet.png,assets/species/083-peacock-mantis-shrimp/poster.webp,5,14,5
-84,芭蕉旗鱼,Indo-Pacific sailfish,Istiophorus platypterus,assets/species/084-indo-pacific-sailfish/sheet.png,assets/species/084-indo-pacific-sailfish/poster.webp,5,14,5
-85,剑鱼,Broadbill swordfish,Xiphias gladius,assets/species/085-swordfish/sheet.png,assets/species/085-swordfish/poster.webp,5,14,5
-86,豹纹三齿鲨,Leopard shark,Triakis semifasciata,assets/species/086-leopard-shark/sheet.png,assets/species/086-leopard-shark/poster.webp,5,14,5
-87,格陵兰睡鲨,Greenland shark,Somniosus microcephalus,assets/species/087-greenland-shark/sheet.png,assets/species/087-greenland-shark/poster.webp,5,14,5
-88,南极犬牙鱼,Antarctic toothfish,Dissostichus mawsoni,assets/species/088-antarctic-toothfish/sheet.png,assets/species/088-antarctic-toothfish/poster.webp,5,14,5
-89,南极磷虾,Antarctic krill,Euphausia superba,assets/species/089-antarctic-krill/sheet.png,assets/species/089-antarctic-krill/poster.webp,5,14,5
-90,长吻帆蜥鱼,Longnose lancetfish,Alepisaurus ferox,assets/species/090-longnose-lancetfish/sheet.png,assets/species/090-longnose-lancetfish/poster.webp,5,14,5
-91,斑点银鲛,Spotted ratfish,Hydrolagus colliei,assets/species/091-spotted-ratfish/sheet.png,assets/species/091-spotted-ratfish/poster.webp,5,14,5
-92,大西洋足球鮟鱇,Atlantic footballfish,Himantolophus groenlandicus,assets/species/092-atlantic-footballfish/sheet.png,assets/species/092-atlantic-footballfish/poster.webp,5,14,5
-93,小飞象章鱼,Dumbo octopus,Grimpoteuthis spp.,assets/species/093-dumbo-octopus/sheet.png,assets/species/093-dumbo-octopus/poster.webp,5,14,5
-94,巨螯蟹,Japanese spider crab,Macrocheira kaempferi,assets/species/094-japanese-spider-crab/sheet.png,assets/species/094-japanese-spider-crab/poster.webp,5,14,5
-95,黑吞噬鱼,Black swallower,Chiasmodon niger,assets/species/095-black-swallower/sheet.png,assets/species/095-black-swallower/poster.webp,5,14,5
+﻿ID,中文名,英文名,学名,动作图集,封面,Eat 帧数,Swim 帧数,Turn 帧数,Puff 帧数,Clam 帧数
+0,欧洲鳀,European anchovy,Engraulis encrasicolus,assets/species/000-anchovy/sheet.png,assets/species/000-anchovy/poster.webp,5,14,5,0,0
+1,欧洲沙丁鱼,European sardine,Sardina pilchardus,assets/species/001-sardine/sheet.png,assets/species/001-sardine/poster.webp,5,14,5,0,0
+2,大西洋鲱,Atlantic herring,Clupea harengus,assets/species/002-herring/sheet.png,assets/species/002-herring/poster.webp,5,14,5,0,0
+3,眼斑双锯鱼,Clownfish,Amphiprion ocellaris,assets/species/003-clownfish/sheet.png,assets/species/003-clownfish/poster.webp,5,14,5,0,0
+4,蓝刺尾鱼,Blue tang,Paracanthurus hepatus,assets/species/004-blue-tang/sheet.png,assets/species/004-blue-tang/poster.webp,5,14,5,0,0
+5,黄高鳍刺尾鱼,Yellow tang,Zebrasoma flavescens,assets/species/005-yellow-tang/sheet.png,assets/species/005-yellow-tang/poster.webp,5,14,5,0,0
+6,镊口鱼,Copperband butterflyfish,Chelmon rostratus,assets/species/006-butterflyfish/sheet.png,assets/species/006-butterflyfish/poster.webp,5,14,5,0,0
+7,女王神仙鱼,Queen angelfish,Holacanthus ciliaris,assets/species/007-angelfish/sheet.png,assets/species/007-angelfish/poster.webp,5,14,5,0,0
+8,蓑鲉,Red lionfish,Pterois volitans,assets/species/008-lionfish/sheet.png,assets/species/008-lionfish/poster.webp,5,14,5,0,0
+9,虹彩鹦嘴鱼,Rainbow parrotfish,Scarus guacamaia,assets/species/009-parrotfish/sheet.png,assets/species/009-parrotfish/poster.webp,5,14,5,0,0
+10,斑点隆头鱼,Ballan wrasse,Labrus bergylta,assets/species/010-wrasse/sheet.png,assets/species/010-wrasse/poster.webp,5,14,5,0,0
+11,欧洲海鲈,European sea bass,Dicentrarchus labrax,assets/species/011-sea-bass/sheet.png,assets/species/011-sea-bass/poster.webp,5,14,5,0,0
+12,大西洋鲭,Atlantic mackerel,Scomber scombrus,assets/species/012-mackerel/sheet.png,assets/species/012-mackerel/poster.webp,5,14,5,0,0
+13,红笛鲷,Northern red snapper,Lutjanus campechanus,assets/species/013-red-snapper/sheet.png,assets/species/013-red-snapper/poster.webp,5,14,5,0,0
+14,褐点石斑鱼,Brown-marbled grouper,Epinephelus fuscoguttatus,assets/species/014-grouper/sheet.png,assets/species/014-grouper/poster.webp,5,14,5,0,0
+15,珍鲹,Giant trevally,Caranx ignobilis,assets/species/015-trevally/sheet.png,assets/species/015-trevally/poster.webp,5,14,5,0,0
+16,鲯鳅,Mahi-mahi,Coryphaena hippurus,assets/species/016-mahi-mahi/sheet.png,assets/species/016-mahi-mahi/poster.webp,5,14,5,0,0
+17,大魣,Great barracuda,Sphyraena barracuda,assets/species/017-barracuda/sheet.png,assets/species/017-barracuda/poster.webp,5,14,5,0,0
+18,黄鳍金枪鱼,Yellowfin tuna,Thunnus albacares,assets/species/018-yellowfin-tuna/sheet.png,assets/species/018-yellowfin-tuna/poster.webp,5,14,5,0,0
+19,大西洋蓝鳍金枪鱼,Atlantic bluefin tuna,Thunnus thynnus,assets/species/019-bluefin-tuna/sheet.png,assets/species/019-bluefin-tuna/poster.webp,5,14,5,0,0
+20,大西洋鳕,Atlantic cod,Gadus morhua,assets/species/020-cod/sheet.png,assets/species/020-cod/poster.webp,5,14,5,0,0
+21,大西洋鲑,Atlantic salmon,Salmo salar,assets/species/021-salmon/sheet.png,assets/species/021-salmon/poster.webp,5,14,5,0,0
+22,牙鲆,Olive flounder,Paralichthys olivaceus,assets/species/022-flounder/sheet.png,assets/species/022-flounder/poster.webp,5,14,5,0,0
+23,绿裸胸鳝,Green moray,Gymnothorax funebris,assets/species/023-moray/sheet.png,assets/species/023-moray/poster.webp,5,14,5,0,0
+24,黑鳍礁鲨,Blacktip reef shark,Carcharhinus melanopterus,assets/species/024-reef-shark/sheet.png,assets/species/024-reef-shark/poster.webp,5,14,5,0,0
+25,路氏双髻鲨,Scalloped hammerhead,Sphyrna lewini,assets/species/025-hammerhead/sheet.png,assets/species/025-hammerhead/poster.webp,5,14,5,0,0
+26,大白鲨,Great white shark,Carcharodon carcharias,assets/species/026-great-white/sheet.png,assets/species/026-great-white/poster.webp,5,14,5,0,0
+27,鲸鲨,Whale shark,Rhincodon typus,assets/species/027-whale-shark/sheet.png,assets/species/027-whale-shark/poster.webp,5,14,5,0,0
+28,双吻前口蝠鲼,Oceanic manta ray,Mobula birostris,assets/species/028-manta-ray/sheet.png,assets/species/028-manta-ray/poster.webp,5,14,5,0,0
+29,绿海龟,Green sea turtle,Chelonia mydas,assets/species/029-sea-turtle/sheet.png,assets/species/029-sea-turtle/poster.webp,5,14,5,0,0
+30,宽吻海豚,Bottlenose dolphin,Tursiops truncatus,assets/species/030-dolphin/sheet.png,assets/species/030-dolphin/poster.webp,5,14,5,0,0
+31,虎鲸,Orca,Orcinus orca,assets/species/031-orca/sheet.png,assets/species/031-orca/poster.webp,5,14,5,0,0
+32,座头鲸,Humpback whale,Megaptera novaeangliae,assets/species/032-humpback/sheet.png,assets/species/032-humpback/poster.webp,5,14,5,0,0
+33,海月水母,Moon jelly,Aurelia spp.,assets/species/033-jellyfish/sheet.png,assets/species/033-jellyfish/poster.webp,5,14,5,0,0
+34,莱氏拟乌贼,Bigfin reef squid,Sepioteuthis lessoniana,assets/species/034-squid/sheet.png,assets/species/034-squid/poster.webp,5,14,5,0,0
+35,约氏黑角鮟鱇,Black seadevil,Melanocetus johnsonii,assets/species/035-anglerfish/sheet.png,assets/species/035-anglerfish/poster.webp,5,14,5,0,0
+36,海鲂,John Dory,Zeus faber,assets/species/036-john-dory/sheet.png,assets/species/036-john-dory/poster.webp,5,14,5,0,0
+37,蓝环神仙鱼,Blue-ringed angelfish,Pomacanthus annularis,assets/species/037-blue-ringed-angelfish/sheet.png,assets/species/037-blue-ringed-angelfish/poster.webp,5,14,5,0,0
+38,叉鼻鲀（黄色型）,Guineafowl puffer,Arothron meleagris,assets/species/038-yellow-guineafowl-puffer/sheet.png,assets/species/038-yellow-guineafowl-puffer/poster.webp,5,14,5,7,0
+39,大西洋蓝枪鱼,Atlantic blue marlin,Makaira nigricans,assets/species/039-blue-marlin/sheet.png,assets/species/039-blue-marlin/poster.webp,5,14,5,0,0
+40,地中海银汉鱼,Mediterranean sand smelt,Atherina hepsetus,assets/species/040-sand-smelt/sheet.png,assets/species/040-sand-smelt/poster.webp,5,14,5,0,0
+41,白胸刺尾鱼,Powder blue surgeonfish,Acanthurus leucosternon,assets/species/041-powder-blue-tang/sheet.png,assets/species/041-powder-blue-tang/poster.webp,5,14,5,0,0
+42,黄尾高鳍刺尾鱼,Yellowtail purple tang,Zebrasoma xanthurum,assets/species/042-purple-tang/sheet.png,assets/species/042-purple-tang/poster.webp,5,14,5,0,0
+43,密斑刺鲀,Spot-fin porcupinefish,Diodon hystrix,assets/species/043-porcupinefish/sheet.png,assets/species/043-porcupinefish/poster.webp,5,14,5,7,0
+44,角镰鱼,Moorish idol,Zanclus cornutus,assets/species/044-moorish-idol/sheet.png,assets/species/044-moorish-idol/poster.webp,5,14,5,0,0
+45,紫金鲈,Royal gramma,Gramma loreto,assets/species/045-royal-gramma/sheet.png,assets/species/045-royal-gramma/poster.webp,5,14,5,0,0
+46,角箱鲀,Longhorn cowfish,Lactoria cornuta,assets/species/046-longhorn-cowfish/sheet.png,assets/species/046-longhorn-cowfish/poster.webp,5,14,5,0,0
+47,条纹羊鱼,Striped red mullet,Mullus surmuletus,assets/species/047-red-mullet/sheet.png,assets/species/047-red-mullet/poster.webp,5,14,5,0,0
+48,蓝鳍鲂鮄,Bluefin gurnard,Chelidonichthys kumu,assets/species/048-bluefin-gurnard/sheet.png,assets/species/048-bluefin-gurnard/poster.webp,5,14,5,0,0
+49,长吻海马,Longsnout seahorse,Hippocampus reidi,assets/species/049-longsnout-seahorse/sheet.png,assets/species/049-longsnout-seahorse/poster.webp,5,14,5,0,0
+50,普通章鱼,Common octopus,Octopus vulgaris,assets/species/050-common-octopus/sheet.png,assets/species/050-common-octopus/poster.webp,5,14,5,0,0
+51,欧洲乌贼,Common cuttlefish,Sepia officinalis,assets/species/051-common-cuttlefish/sheet.png,assets/species/051-common-cuttlefish/poster.webp,5,14,5,0,0
+52,大砗磲,Giant clam,Tridacna gigas,assets/species/052-giant-clam/sheet.png,assets/species/052-giant-clam/poster.webp,5,14,5,0,5
+53,蓝指海星,Blue sea star,Linckia laevigata,assets/species/053-blue-sea-star/sheet.png,assets/species/053-blue-sea-star/poster.webp,5,14,5,0,0
+54,翻车鱼,Ocean sunfish,Mola mola,assets/species/054-ocean-sunfish/sheet.png,assets/species/054-ocean-sunfish/poster.webp,5,14,5,0,0
+55,浅海长尾鲨,Common thresher shark,Alopias vulpinus,assets/species/055-common-thresher-shark/sheet.png,assets/species/055-common-thresher-shark/poster.webp,5,14,5,0,0
+56,大青鲨,Blue shark,Prionace glauca,assets/species/056-blue-shark/sheet.png,assets/species/056-blue-shark/poster.webp,5,14,5,0,0
+57,欧氏尖吻鲛,Goblin shark,Mitsukurina owstoni,assets/species/057-goblin-shark/sheet.png,assets/species/057-goblin-shark/poster.webp,5,14,5,0,0
+58,皇带鱼,Giant oarfish,Regalecus glesne,assets/species/058-giant-oarfish/sheet.png,assets/species/058-giant-oarfish/poster.webp,5,14,5,0,0
+59,鹦鹉螺,Chambered nautilus,Nautilus pompilius,assets/species/059-chambered-nautilus/sheet.png,assets/species/059-chambered-nautilus/poster.webp,5,14,5,0,0
+60,太平洋蝰鱼,Pacific viperfish,Chauliodus macouni,assets/species/060-pacific-viperfish/sheet.png,assets/species/060-pacific-viperfish/poster.webp,5,14,5,0,0
+61,大西洋黑巨口鱼,Black dragonfish,Idiacanthus atlanticus,assets/species/061-black-dragonfish/sheet.png,assets/species/061-black-dragonfish/poster.webp,5,14,5,0,0
+62,半裸银斧鱼,Half-naked hatchetfish,Argyropelecus hemigymnus,assets/species/062-half-naked-hatchetfish/sheet.png,assets/species/062-half-naked-hatchetfish/poster.webp,5,14,5,0,0
+63,斑点灯笼鱼,Spotted lanternfish,Myctophum punctatum,assets/species/063-spotted-lanternfish/sheet.png,assets/species/063-spotted-lanternfish/poster.webp,5,14,5,0,0
+64,角高体金眼鲷,Common fangtooth,Anoplogaster cornuta,assets/species/064-common-fangtooth/sheet.png,assets/species/064-common-fangtooth/poster.webp,5,14,5,0,0
+65,宽咽鱼,Pelican gulper eel,Eurypharynx pelecanoides,assets/species/065-pelican-gulper-eel/sheet.png,assets/species/065-pelican-gulper-eel/poster.webp,5,14,5,0,0
+66,管眼鱼,Barreleye,Macropinna microstoma,assets/species/066-barreleye/sheet.png,assets/species/066-barreleye/poster.webp,5,14,5,0,0
+67,吸血鬼乌贼,Vampire squid,Vampyroteuthis infernalis,assets/species/067-vampire-squid/sheet.png,assets/species/067-vampire-squid/poster.webp,5,14,5,0,0
+68,大王乌贼,Giant squid,Architeuthis dux,assets/species/068-giant-squid/sheet.png,assets/species/068-giant-squid/poster.webp,5,14,5,0,0
+69,大王具足虫,Giant isopod,Bathynomus giganteus,assets/species/069-giant-isopod/sheet.png,assets/species/069-giant-isopod/poster.webp,5,14,5,0,0
+70,铠甲虾,Squat lobster,Munidopsis spp.,assets/species/070-squat-lobster/sheet.png,assets/species/070-squat-lobster/poster.webp,5,14,5,0,0
+71,海猪,Sea pig,Scotoplanes spp.,assets/species/071-sea-pig/sheet.png,assets/species/071-sea-pig/poster.webp,5,14,5,0,0
+72,皇帝神仙鱼,Emperor angelfish,Pomacanthus imperator,assets/species/072-emperor-angelfish/sheet.png,assets/species/072-emperor-angelfish/poster.webp,5,14,5,0,0
+73,斜带锉鳞鲀,Lagoon triggerfish,Rhinecanthus aculeatus,assets/species/073-picasso-triggerfish/sheet.png,assets/species/073-picasso-triggerfish/poster.webp,5,14,5,0,0
+74,花斑连鳍鱼,Mandarinfish,Synchiropus splendidus,assets/species/074-mandarinfish/sheet.png,assets/species/074-mandarinfish/poster.webp,5,14,5,0,0
+75,波纹唇鱼,Humphead wrasse,Cheilinus undulatus,assets/species/075-humphead-wrasse/sheet.png,assets/species/075-humphead-wrasse/poster.webp,5,14,5,0,0
+76,纵带胡椒鲷,Oriental sweetlips,Plectorhinchus vittatus,assets/species/076-oriental-sweetlips/sheet.png,assets/species/076-oriental-sweetlips/poster.webp,5,14,5,0,0
+77,日本松球鱼,Japanese pineconefish,Monocentris japonica,assets/species/077-japanese-pineconefish/sheet.png,assets/species/077-japanese-pineconefish/poster.webp,5,14,5,0,0
+78,叶海龙,Leafy seadragon,Phycodurus eques,assets/species/078-leafy-seadragon/sheet.png,assets/species/078-leafy-seadragon/poster.webp,5,14,5,0,0
+79,大西洋狼鱼,Atlantic wolffish,Anarhichas lupus,assets/species/079-atlantic-wolffish/sheet.png,assets/species/079-atlantic-wolffish/poster.webp,5,14,5,0,0
+80,西印度洋矛尾鱼,West Indian Ocean coelacanth,Latimeria chalumnae,assets/species/080-west-indian-ocean-coelacanth/sheet.png,assets/species/080-west-indian-ocean-coelacanth/poster.webp,5,14,5,0,0
+81,欧鲽,European plaice,Pleuronectes platessa,assets/species/081-european-plaice/sheet.png,assets/species/081-european-plaice/poster.webp,5,14,5,0,0
+82,欧洲螯龙虾,European lobster,Homarus gammarus,assets/species/082-european-lobster/sheet.png,assets/species/082-european-lobster/poster.webp,5,14,5,0,0
+83,雀尾螳螂虾,Peacock mantis shrimp,Odontodactylus scyllarus,assets/species/083-peacock-mantis-shrimp/sheet.png,assets/species/083-peacock-mantis-shrimp/poster.webp,5,14,5,0,0
+84,芭蕉旗鱼,Indo-Pacific sailfish,Istiophorus platypterus,assets/species/084-indo-pacific-sailfish/sheet.png,assets/species/084-indo-pacific-sailfish/poster.webp,5,14,5,0,0
+85,剑鱼,Broadbill swordfish,Xiphias gladius,assets/species/085-swordfish/sheet.png,assets/species/085-swordfish/poster.webp,5,14,5,0,0
+86,豹纹三齿鲨,Leopard shark,Triakis semifasciata,assets/species/086-leopard-shark/sheet.png,assets/species/086-leopard-shark/poster.webp,5,14,5,0,0
+87,格陵兰睡鲨,Greenland shark,Somniosus microcephalus,assets/species/087-greenland-shark/sheet.png,assets/species/087-greenland-shark/poster.webp,5,14,5,0,0
+88,南极犬牙鱼,Antarctic toothfish,Dissostichus mawsoni,assets/species/088-antarctic-toothfish/sheet.png,assets/species/088-antarctic-toothfish/poster.webp,5,14,5,0,0
+89,南极磷虾,Antarctic krill,Euphausia superba,assets/species/089-antarctic-krill/sheet.png,assets/species/089-antarctic-krill/poster.webp,5,14,5,0,0
+90,长吻帆蜥鱼,Longnose lancetfish,Alepisaurus ferox,assets/species/090-longnose-lancetfish/sheet.png,assets/species/090-longnose-lancetfish/poster.webp,5,14,5,0,0
+91,斑点银鲛,Spotted ratfish,Hydrolagus colliei,assets/species/091-spotted-ratfish/sheet.png,assets/species/091-spotted-ratfish/poster.webp,5,14,5,0,0
+92,大西洋足球鮟鱇,Atlantic footballfish,Himantolophus groenlandicus,assets/species/092-atlantic-footballfish/sheet.png,assets/species/092-atlantic-footballfish/poster.webp,5,14,5,0,0
+93,小飞象章鱼,Dumbo octopus,Grimpoteuthis spp.,assets/species/093-dumbo-octopus/sheet.png,assets/species/093-dumbo-octopus/poster.webp,5,14,5,0,0
+94,巨螯蟹,Japanese spider crab,Macrocheira kaempferi,assets/species/094-japanese-spider-crab/sheet.png,assets/species/094-japanese-spider-crab/poster.webp,5,14,5,0,0
+95,黑吞噬鱼,Black swallower,Chiasmodon niger,assets/species/095-black-swallower/sheet.png,assets/species/095-black-swallower/poster.webp,5,14,5,0,0

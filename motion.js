@@ -11,6 +11,8 @@ window.OceanMotion = (() => {
     const rows=poses[e.id];
     if(e.displayAction)return rows[e.displayAction][e.displayIndex][0];
     const heading=yaw(e);
+    if(e.clam&&rows.clam)return rows.clam[Math.round(clamp(e.shellOpen||0,0,1)*(rows.clam.length-1))][0];
+    if(e.puff>.03&&rows.puff)return rows.puff[Math.round(clamp(e.puff,0,1)*(rows.puff.length-1))][heading<Math.PI/2?1:0];
     if(heading>.0001&&heading<Math.PI-.0001){
       return rows.turn[Math.round((1-heading/Math.PI)*(rows.turn.length-1))][0];
     }
@@ -23,6 +25,7 @@ window.OceanMotion = (() => {
   }
   function biteSide(e){
     const chosen=frame(e);
+    if(chosen.action==='puff'||chosen.action==='clam')return 0;
     if(chosen.action!=='turn')return chosen.mirror?1:-1;
     if(chosen.index===0)return -1;
     if(chosen.index===4)return 1;
@@ -49,8 +52,8 @@ window.OceanMotion = (() => {
     return ({jelly:'伞体搏动',shell:'贝壳开合',star:'腕部伸展',soft:'伸展',crustacean:'附肢活动',ray:'胸鳍起伏',cephalopod:'腕足收展'})[OceanSpeciesAssets[id].motion]||'张嘴 / 合嘴';
   }
   function previewIndex(action,time,count){
-    if(action==='turn'){
-      const step=Math.floor(time*4)%(2*(count-1));
+    if(action==='turn'||action==='puff'||action==='clam'){
+      const step=Math.floor(time*(action==='turn'?4:action==='puff'?5:2.4))%(2*(count-1));
       return Math.min(step,2*(count-1)-step);
     }
     return Math.floor(time*(action==='eat'?3.8:10))%count;

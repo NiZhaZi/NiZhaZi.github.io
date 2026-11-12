@@ -7,11 +7,11 @@ window.OceanGeometry = (() => {
     const aspect = sprite.height / sprite.width;
     const cells=Object.values(sprite.rows).flat();
     profiles[sprite.id]={aspect,mouth:sprite.mouth,body:sprite.body,
-      mouthReach:Math.max(...cells.map(({mouth:[x,y]})=>Math.hypot(x-.5,(y-.5)*aspect))),
-      bodyReach:Math.max(...cells.map(({body:[x,y,rx,ry]})=>Math.hypot(Math.abs(x-.5)+rx,(Math.abs(y-.5)+ry)*aspect)))};
+      mouthReach:Math.max(...cells.map(({mouth:[x,y],w,h})=>Math.hypot(x-.5,(y-.5)*h/w))),
+      bodyReach:Math.max(...cells.map(({body:[x,y,rx,ry],w,h})=>Math.hypot(Math.abs(x-.5)+rx,(Math.abs(y-.5)+ry)*h/w)))};
   }
   const anatomy = id => profiles[id];
-  const radius = size => Math.max(2.2, size * .028);
+  const radius = (size,player=false) => player?Math.max(7,size*.075):Math.max(2.2,size*.028);
 
   function angle(fish) {
     const pitch = (fish.vy || 0) / Math.max(70, Math.abs(fish.vx || 0));
@@ -20,28 +20,30 @@ window.OceanGeometry = (() => {
   function snapshot(fish) {
     const {id, x, y, size, dir = 1, vx = 0, vy = 0} = fish;
     return {id,x,y,size,dir,vx,vy,yaw:motion.yaw(fish),gape:fish.gape||0,
-      phase:fish.phase||0,animClock:fish.animClock||0,biteTime:fish.biteTime||0,closing:fish.closing};
+      phase:fish.phase||0,animClock:fish.animClock||0,biteTime:fish.biteTime||0,closing:fish.closing,
+      isPlayer:!!fish.isPlayer,puff:fish.puff||0,clam:!!fish.clam,shellOpen:fish.shellOpen||0};
   }
   function point(fish,nx,ny,mirror=motion.frame(fish).mirror){
     const dx=(nx-.5)*fish.size*(mirror?-1:1);
-    const dy=(ny-.5)*fish.size*anatomy(fish.id).aspect;
+    const cell=motion.frame(fish).cell,dy=(ny-.5)*fish.size*cell.h/cell.w;
     const pitch=angle(fish),cos=Math.cos(pitch),sin=Math.sin(pitch);
     return {x:fish.x+dx*cos-dy*sin,y:fish.y+dx*sin+dy*cos};
   }
   function mouth(fish){
     const {cell,mirror}=motion.frame(fish);
-    return {...point(fish,cell.mouth[0],cell.mouth[1],mirror),r:radius(fish.size)};
+    return {...point(fish,cell.mouth[0],cell.mouth[1],mirror),r:radius(fish.size,fish.isPlayer)};
   }
   function body(fish){
     const {cell,mirror}=motion.frame(fish),[x,y,rx,ry]=cell.body;
-    return {...point(fish,x,y,mirror),rx:rx*fish.size,ry:ry*fish.size*anatomy(fish.id).aspect,angle:angle(fish)};
+    return {...point(fish,x,y,mirror),rx:rx*fish.size,ry:ry*fish.size*cell.h/cell.w,angle:angle(fish)};
   }
   function poseBetween(start, end, t) {
     const mix = (a, b) => a + (b - a) * t;
     return {id: end.id, dir: end.dir, x: mix(start.x, end.x), y: mix(start.y, end.y),
       yaw: mix(motion.yaw(start), motion.yaw(end)), gape: mix(start.gape||0, end.gape||0),
       animClock:mix(start.animClock||0,end.animClock||0),phase:end.phase||0,
-      biteTime:mix(start.biteTime||0,end.biteTime||0),closing:end.closing,
+      biteTime:mix(start.biteTime||0,end.biteTime||0),closing:end.closing,isPlayer:!!end.isPlayer,
+      puff:mix(start.puff||0,end.puff||0),clam:!!end.clam,shellOpen:mix(start.shellOpen||0,end.shellOpen||0),
       size: mix(start.size, end.size), vx: mix(start.vx, end.vx), vy: mix(start.vy, end.vy)};
   }
   function beforeTurn(start, end) {
@@ -63,7 +65,7 @@ window.OceanGeometry = (() => {
   function bite(attacker, attackerStart, target, targetStart) {
     const startA = attackerStart || attacker, startB = targetStart || target;
     const sizeA = Math.max(startA.size, attacker.size), sizeB = Math.max(startB.size, target.size);
-    const reach = anatomy(attacker.id).mouthReach * sizeA + radius(sizeA) + anatomy(target.id).bodyReach * sizeB;
+    const reach = anatomy(attacker.id).mouthReach * sizeA + radius(sizeA,attacker.isPlayer) + anatomy(target.id).bodyReach * sizeB;
     // Reject distant pairs before computing any rotated ellipses. Check the
     // whole travel interval, so neither a dash nor moving prey can be skipped.
     const x0 = startA.x - startB.x, x1 = attacker.x - target.x;
@@ -92,14 +94,15 @@ window.OceanGeometry = (() => {
     }
     return false;
   }
-  function touches(first, second) {
+  function contact(first, second) {
     const a = body(first), b = body(second), dx = b.x - a.x, dy = b.y - a.y;
     const distance = Math.hypot(dx, dy);
-    if (distance === 0) return true;
-    const direction = Math.atan2(dy, dx);
+    const direction = distance===0?0:Math.atan2(dy, dx);
     const radialExtent = ellipse => 1 / Math.hypot(Math.cos(direction - ellipse.angle) / ellipse.rx,
       Math.sin(direction - ellipse.angle) / ellipse.ry);
-    return distance <= radialExtent(a) + radialExtent(b);
+    const overlap=radialExtent(a)+radialExtent(b)-distance;
+    return overlap>=0?{nx:distance?dx/distance:1,ny:distance?dy/distance:0,depth:overlap}:null;
   }
-  return {anatomy, angle, snapshot, point, mouth, body, bite, touches};
+  const touches=(a,b)=>!!contact(a,b);
+  return {anatomy, angle, snapshot, point, mouth, body, bite, touches,contact};
 })();

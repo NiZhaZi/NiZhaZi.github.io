@@ -64,17 +64,16 @@
   function closeDialog(){activePreview=null;sound.stopPreview();const wasOpen=!$('dialogBackdrop').classList.contains('hidden');$('dialogBackdrop').classList.add('hidden');$('dialog').replaceChildren();if(wasOpen&&lastFocus?.isConnected)lastFocus.focus({preventScroll:true});}
   function showSpecies(id){
     const s=D.species[id],art=OceanSpeciesAssets[id];
-    const interaction=s.role==='neutral'?'安全的环境生物':s.role==='hazard'?'始终避开接触':'用嘴接触较小猎物，避开大鱼的嘴';
+    const interaction=id===52?'开口拾珍珠；闭合会吞食附近的鱼':s.puffer?'鼓胀时不能吞食，接触只会弹开':s.role==='neutral'?'安全的环境生物':s.role==='hazard'?'始终避开接触':'用嘴接触较小猎物，避开大鱼的嘴';
     openDialog(`<button class="dialog-close" aria-label="关闭">×</button>
       <div class="specimen-dialog"><div class="eyebrow">FIELD GUIDE / ${String(id+1).padStart(2,'0')}</div>
       <h2 id="dialogTitle">${s.name}</h2><em>${s.latin}</em><div id="specimenArt"></div>
       <div class="motion-actions" role="group" aria-label="生物动作">
-        <button data-action="eat">${OceanMotion.actionName(id)}</button>
-        <button data-action="swim">游动</button><button data-action="turn">转身</button></div>
+        ${id===52?'<button data-action="clam">开合 / 捕食</button>':`<button data-action="eat">${OceanMotion.actionName(id)}</button><button data-action="swim">游动</button>${s.puffer?'<button data-action="puff">膨胀 / 缩回</button>':''}<button data-action="turn">转身</button>`}</div>
       <div class="frame-tools"><button id="toggleFrames" type="button">暂停</button>
         <input id="poseFrame" type="range" min="1" step="1" aria-label="动作帧">
         <output id="frameNumber" for="poseFrame"></output></div>
-      <div class="sheet-links"><a href="${art.sheet}" target="_blank" rel="noopener">查看三行动作图 ↗</a>
+      <div class="sheet-links"><a href="${art.sheet}" target="_blank" rel="noopener">查看完整动作图 ↗</a>
         <a id="saveSheet" href="${art.sheet}" download="${art.slug}-actions.png">下载 PNG 图集 ↓</a></div>
       <p>${s.note}</p><div class="specimen-info">
         <div><small>真实原型栖息环境</small><strong>${s.habitat}</strong></div>
@@ -83,7 +82,7 @@
         ${s.en}${s.character?' · '+s.character:''} · ${save.seen.includes(id)?'已在旅途中遇见':'尚未在旅途中遇见'}</p></div>`,dialog=>{
       const canvas=makeCanvas(760,320),slider=$('poseFrame'),toggle=$('toggleFrames'),number=$('frameNumber');
       canvas.setAttribute('aria-label',s.name+'动作预览');$('specimenArt').appendChild(canvas);
-      const p={id,action:'swim',index:0,count:0,time:0,playing:!r.reduced,next:0,last:performance.now(),ready:false};
+      const p={id,action:id===52?'clam':'swim',index:0,count:0,time:0,playing:!r.reduced,next:0,last:performance.now(),ready:false};
       function paint(){
         r.preview(canvas,id,p.action,p.index);slider.value=String(p.index+1);
         number.value=String(p.index+1).padStart(2,'0')+' / '+String(p.count).padStart(2,'0');
@@ -99,7 +98,7 @@
         dialog.querySelectorAll('[data-action]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.action===action)));
         paint();
       }
-      slider.oninput=()=>{p.playing=false;p.index=Number(slider.value)-1;p.time=p.index/(p.action==='turn'?4:p.action==='eat'?3.8:10);paint();};
+      slider.oninput=()=>{p.playing=false;p.index=Number(slider.value)-1;p.time=p.index/({turn:4,eat:3.8,puff:5,clam:2.4}[p.action]||10);paint();};
       toggle.onclick=()=>{p.playing=!p.playing;p.last=performance.now();paint();};
       dialog.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=()=>select(btn.dataset.action));
       if(!art.sheet.endsWith('.png'))$('saveSheet').onclick=async event=>{
@@ -115,7 +114,7 @@
           setTimeout(()=>URL.revokeObjectURL(url),30000);
         },'image/png');
       };
-      activePreview=p;select('swim');
+      activePreview=p;select(p.action);
       r.requestSheet(id,true).ready.then(item=>{
         if(activePreview!==p)return;
         if(item.error){p.playing=false;notice('这张动作图未载入，请重新打开图鉴。');r.sheets.delete(id);}
@@ -202,7 +201,7 @@
     document.querySelectorAll('[data-reset]').forEach(button=>{button.disabled=!sound.personal[button.dataset.reset]});
   }
   sound.onChange=refreshAudioUI;
-  function showAbout(){openDialog('<button class="dialog-close" aria-label="关闭">×</button><div class="eyebrow">OCEAN FEAST · NATURE EDITION</div><h2 id="dialogTitle">关于这片海</h2><p>一款致敬《Feeding Frenzy》一代核心玩法的原创浏览器游戏。吞食小鱼、躲避大鱼，经历三段成长，完成 8 个海域的 48 道关卡。</p><p>96 种生物使用 AI 生成的写实自然史插画，参考真实生物的体形、鳞片和鳍部。它们并非严格的科学复原：体型比例、捕食关系、跨地域生物组合均按玩法调整；嘴部锚点随转向和成长移动；深海生物及照明采用艺术化呈现。</p><p>鲸鲨、座头鲸、宽吻海豚、海龟、翻车鱼、皇带鱼、吸血鬼乌贼及部分海底生物为安全环境生物。蓑鲉恢复为按相对体型可吞食的经典鱼类；水母仍是接触障碍。珍珠增加分数，蓝色气泡恢复冲刺并在闯关中增加 8 秒。</p><p>图鉴的“一代经典原型”筛选，将原版鱼类类别映射为真实生物参照，并不表示原作逐一指定了这些物种。可在海域页选择神仙鱼、蓑鲉、鮟鱇、海鲂或虎鲸作为主角。</p><p>每种生物都有独立动作素材。三首原创循环配乐随海域切换，吞咽声随猎物大小变化。可以在声音设置中替换本机音频。</p><div class="divider"></div><div class="eyebrow">继续了解真实海洋</div><div class="about-links"><a href="https://australian.museum/learn/animals/fishes/john-dory-zeus-faber/" target="_blank" rel="noopener">澳大利亚博物馆 · 海鲂</a><a href="https://www.mbari.org/education/animals-of-the-deep/" target="_blank" rel="noopener">MBARI · 深海生物</a><a href="https://www.montereybayaquarium.org/visit/exhibits/open-sea/" target="_blank" rel="noopener">蒙特雷湾水族馆 · 外海</a><a href="https://www.montereybayaquarium.org/visit/exhibits/kelp-forest" target="_blank" rel="noopener">海带森林</a><a href="https://www.montereybayaquarium.org/animals-the-ocean/animals-a-to-z/moon-jelly" target="_blank" rel="noopener">海月水母</a></div><p class="page-footnote">原创美术与程序 · 非官方作品 · 无需账号 · 浏览器本地存档</p>')}
+  function showAbout(){openDialog('<button class="dialog-close" aria-label="关闭">×</button><div class="eyebrow">OCEAN FEAST · NATURE EDITION</div><h2 id="dialogTitle">关于这片海</h2><p>一款致敬《Feeding Frenzy》一代核心玩法的原创浏览器游戏。吞食小鱼、躲避大鱼，经历三段成长，完成 8 个海域的 48 道关卡。</p><p>96 种生物使用 AI 生成的写实自然史插画，参考真实生物的体形、鳞片和鳍部。它们并非严格的科学复原：体型比例、捕食关系、跨地域生物组合均按玩法调整；嘴部锚点随转向和成长移动；深海生物及照明采用艺术化呈现。</p><p>鲸鲨、座头鲸、宽吻海豚、海龟、翻车鱼、皇带鱼、吸血鬼乌贼及部分海底生物为安全环境生物。蓑鲉恢复为按相对体型可吞食的经典鱼类；水母仍是接触障碍。砗磲固定在礁底，开口可能产出白珍珠（250 分）或黑珍珠（1,000 分），预警后合拢会吞食附近的玩家和 NPC。两种河豚接近较大鱼时鼓胀，接触会弹开，不直接扣生命。NPC 大鱼也会用嘴捕食小鱼，优先分散对玩家的追击。蓝色气泡恢复冲刺并在闯关中增加 8 秒。</p><p>图鉴的“一代经典原型”筛选，将原版鱼类类别映射为真实生物参照，并不表示原作逐一指定了这些物种。可在海域页选择神仙鱼、蓑鲉、鮟鱇、海鲂或虎鲸作为主角。</p><p>每种生物都有独立动作素材。三首原创循环配乐随海域切换，吞咽声随猎物大小变化。可以在声音设置中替换本机音频。</p><div class="divider"></div><div class="eyebrow">继续了解真实海洋</div><div class="about-links"><a href="https://australian.museum/learn/animals/fishes/john-dory-zeus-faber/" target="_blank" rel="noopener">澳大利亚博物馆 · 海鲂</a><a href="https://www.mbari.org/education/animals-of-the-deep/" target="_blank" rel="noopener">MBARI · 深海生物</a><a href="https://www.montereybayaquarium.org/visit/exhibits/open-sea/" target="_blank" rel="noopener">蒙特雷湾水族馆 · 外海</a><a href="https://www.montereybayaquarium.org/visit/exhibits/kelp-forest" target="_blank" rel="noopener">海带森林</a><a href="https://www.montereybayaquarium.org/animals-the-ocean/animals-a-to-z/moon-jelly" target="_blank" rel="noopener">海月水母</a></div><p class="page-footnote">原创美术与程序 · 非官方作品 · 无需账号 · 浏览器本地存档</p>')}
   function updateHUD(force=false){
     const now=performance.now();if(!force&&now-lastUI<75)return;lastUI=now;const p=g.p;if(!p)return;
     $('hudScore').textContent=String(Math.round(g.score)).padStart(6,'0');$('hudHearts').innerHTML=Array.from({length:3},(_,i)=>i<p.lives?'♥':'<i>♥</i>').join(' ');$('hudHearts').setAttribute('aria-label','剩余 '+p.lives+' 条生命');

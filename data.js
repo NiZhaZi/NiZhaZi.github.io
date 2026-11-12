@@ -53,7 +53,7 @@ window.OceanData = (() => {
     ['长吻海马','Longsnout seahorse','Hippocampus reidi','热带近岸海草与红树林','直立身体、管状长吻与可卷曲的尾巴，依靠小背鳍缓慢移动。','bottom',[0,2], '#d3b76c'],
     ['普通章鱼','Common octopus','Octopus vulgaris','温暖海底与岩穴','柔软的囊状身体连接八条腕，皮肤斑驳多变，嘴位于腕的中央根部。','bottom',[1,2,4], '#b79985'],
     ['欧洲乌贼','Common cuttlefish','Sepia officinalis','温带近岸海底','宽扁外套膜两侧有波浪形鳍裙，腕足前伸，体表常见斑驳条纹。','squid',[1,2,4], '#c4b5a0'],
-    ['大砗磲','Giant clam','Tridacna gigas','热带浅礁','厚重波褶双壳与彩色外套膜。停留在海底，作为安全环境生物出现。','neutral',[0], '#9dbbb0'],
+    ['大砗磲','Giant clam','Tridacna gigas','热带浅礁','厚重波褶双壳与彩色外套膜。游戏中固定在礁底，开口时可能出现珍珠；闭合前会预警，合拢时吞掉开口附近的玩家与 NPC。此捕食行为是街机玩法设定。','neutral',[0], '#9dbbb0'],
     ['蓝指海星','Blue sea star','Linckia laevigata','热带浅海礁坪','五条蓝色腕从中央盘伸出，在海底缓慢爬行。游戏中是安全环境生物。','neutral',[0,2], '#6ba3dc'],
     ['翻车鱼','Ocean sunfish','Mola mola','温带与热带远洋','圆而侧扁的躯干、高背鳍与臀鳍，尾端是短而宽的舵鳍。游戏中温和巡游。','neutral',[3,6], '#acb6be'],
     ['浅海长尾鲨','Common thresher shark','Alopias vulpinus','温带与亚热带沿岸外海','尾鳍上叶极长，身体背面蓝灰、腹面较浅。嘴位于短吻下方。','apex',[3,5], '#9bb2bf'],
@@ -102,6 +102,7 @@ window.OceanData = (() => {
   const originals=new Set([4,5,8,9,17,18,19,26,31,35,36,37,38,39,40,41,42]);
   const benthic=new Set([22,47,48,49,50,52,53,69,70,71,74,78,81,82,83,94]),rigid=new Set([28,33,49,50,51,52,53,54,59,67,68,69,70,71,34]);
   const species = rows.map((r,id)=>({id,name:r[0],en:r[1],latin:r[2],habitat:r[3],note:r[4],role:r[5],maps:r[6],color:r[7],classic:originals.has(id),character:classicCharacters[id]||'',benthic:benthic.has(id),rigid:rigid.has(id)}));
+  for(const id of [38,43]){species[id].puffer=true;species[id].note+=' 游戏中遇到较大的鱼靠近会鼓胀，膨胀时不能吞食，会弹开碰到它的鱼；缩回后恢复普通体型规则。';}
   const classicPlayers=[37,8,35,36,31];
   const maps = [
     {id:0,name:'珊瑚浅海',en:'CORAL LAGOON',depth:'08 — 30 M',color:'#64dfcd',desc:'日光穿过清澈海水。穿行珊瑚之间，从一条小鱼开始。',player:37,small:[0,1,3,4,5,6,40,45,49,74,83],medium:[7,8,9,13,37,38,41,42,44,46,72,73,76],large:[14,15,17,43,75],predators:[24,17],hazards:[33],ambient:[28,29,27,52,53],current:0,dark:0,stages:['初入浅海','珊瑚间隙','银色鱼群','暗礁猎手','潮汐盛宴','礁区之王']},
@@ -116,7 +117,7 @@ window.OceanData = (() => {
   for(const s of species){
     s.maps=maps.filter(m=>['small','medium','large','predators','hazards','ambient'].some(pool=>m[pool].includes(s.id))).map(m=>m.id);
   }
-  const levels=maps.flatMap(m=>m.stages.map((title,n)=>({id:m.id*6+n,map:m.id,local:n,title,goal:64+n*9+m.id*4,time:170-n*6,density:30+n*2,threats:2+Math.floor(n/2),subtitle:n===5?'海域终章':n<2?'适应海域':n<4?'成长挑战':'生存进阶'})));
+  const levels=maps.flatMap(m=>m.stages.map((title,n)=>({id:m.id*6+n,map:m.id,local:n,title,goal:64+n*9+m.id*4,time:190-n*6,density:30+n*2,threats:1+Math.floor(n/3),subtitle:n===5?'海域终章':n<2?'适应海域':n<4?'成长挑战':'生存进阶'})));
   const roleNames={school:'群游鱼类',reef:'礁区鱼类',hunter:'捕食鱼类',apex:'大型追逐者',neutral:'环境生物',hazard:'接触危险',bottom:'近底生物',squid:'敏捷游泳者',deep:'深水猎手'};
   return {species,maps,levels,roleNames,classicPlayers};
 })();

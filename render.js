@@ -71,7 +71,7 @@ window.OceanRender = (() => {
     specimen(canvas,id){const c=canvas.getContext('2d'),sp=this.sprites[id];c.clearRect(0,0,canvas.width,canvas.height);if(!sp)return;const factor=Math.min((canvas.width-12)/sp.width,(canvas.height-10)/sp.height);c.drawImage(sp,(canvas.width-sp.width*factor)/2,(canvas.height-sp.height*factor)/2,sp.width*factor,sp.height*factor);}
     fish(c,e,time,player=false){
       const entry=OceanSpeciesAssets[e.id],pose=OceanMotion.frame(e),sheet=this.requestSheet(e.id,player).image;
-      const size=e.size,h=size*entry.height/entry.width;
+      const size=e.size,h=size*pose.cell.h/pose.cell.w;
       c.save();c.translate(e.x,e.y);c.rotate(OceanGeometry.angle(e));c.globalAlpha=e.alpha??1;
       if(player){
         c.save();c.globalAlpha=e.invincible>0?.4+.3*Math.sin(time*14):.6;
@@ -91,8 +91,9 @@ window.OceanRender = (() => {
     }
     preview(canvas,id,action,index){
       const c=canvas.getContext('2d'),entry=OceanSpeciesAssets[id];c.clearRect(0,0,canvas.width,canvas.height);
+      const aspect=Math.max(...entry.rows[action].map(cell=>cell.h/cell.w));
       this.fish(c,{id,displayAction:action,displayIndex:index,dir:-1,vx:0,vy:0,
-        size:Math.min(canvas.width*.94,canvas.height*.95*entry.width/entry.height),
+        size:Math.min(canvas.width*.94,canvas.height*.95/aspect),
         x:canvas.width/2,y:canvas.height/2},0);
     }
     background(map,t){
@@ -118,13 +119,29 @@ window.OceanRender = (() => {
       this.start();const c=this.ctx;this.background(g.map.id,t);
       if(g.shake>0)c.translate((Math.random()-.5)*g.shake*10,(Math.random()-.5)*g.shake*10);
       for(const f of g.ambient)this.fish(c,f,t);
+      for(const clam of g.clams){
+        c.save();c.fillStyle='#092e4270';c.beginPath();c.ellipse(clam.x,clam.y+clam.size*.39,clam.size*.42,8,0,0,TAU);c.fill();c.restore();
+        this.fish(c,clam,t);
+        const warning=clam.clamState==='warning'||clam.clamState==='closing';
+        if(warning){c.save();c.strokeStyle='#ffbe88';c.globalAlpha=.5+.4*Math.sin(t*19)**2;c.lineWidth=2;c.beginPath();c.ellipse(clam.x,clam.y+clam.size*.04,clam.size*.39,clam.size*.20,0,0,TAU);c.stroke();c.restore();}
+        if(this.labels){c.font='12px sans-serif';c.textAlign='center';c.fillStyle=warning?'#ffe1bd':'#d4e5db';
+          c.fillText(warning?'即将闭合 · 快离开':clam.clamState==='open'?'开口 · 用嘴拾取珍珠':'砗磲 · 固定在礁底',clam.x,clam.y-clam.size*.47-12);}
+      }
       for(const f of g.fish){
         this.fish(c,f,t);const dist=Math.hypot(f.x-g.p.x,f.y-g.p.y),edible=g.canEat(f),danger=g.isDanger(f),sp=this.sprites[f.id],fh=f.size*(sp?sp.height/sp.width:.4);
         if(dist<220&&this.labels){if(edible||danger){c.fillStyle=edible?'#c6ebc5':'#f4ba99';c.globalAlpha=.85;c.beginPath();c.arc(f.x,f.y-fh*.55-9,2.3,0,TAU);c.fill();c.globalAlpha=1;}if(danger&&f.chasing){c.font='bold 16px sans-serif';c.textAlign='center';c.fillStyle='#ffe1b8';c.fillText('!',f.x,f.y-fh*.55-18);}}
+        if(OceanEcology.puffed(f)&&this.labels&&dist<300){c.font='12px sans-serif';c.textAlign='center';c.fillStyle='#d5eee6';c.fillText('膨胀 · 会弹开',f.x,f.y-f.size*.52-10);}
       }
       const mouth=OceanGeometry.mouth(g.p);
       if(g.suction>0){c.save();const radius=110+Math.sin(t*8)*15;c.strokeStyle='#daf5dc66';c.lineWidth=1.5;c.setLineDash([4,10]);c.beginPath();c.arc(mouth.x,mouth.y,radius,0,TAU);c.stroke();c.restore();}
-      for(const p of g.pickups){const a=.7+Math.sin(t*4+p.x)*.2;c.save();c.globalAlpha=a;c.fillStyle=p.kind==='pearl'?'#e9ddad':'#a2e4e5';c.strokeStyle='#e7f6dd88';c.lineWidth=1.5;c.beginPath();c.arc(p.x,p.y,9+Math.sin(t*3)*1.1,0,TAU);c.fill();c.stroke();c.globalAlpha=.2;c.beginPath();c.arc(p.x,p.y,16,0,TAU);c.stroke();c.restore();}
+      for(const p of g.pickups){
+        const black=p.kind==='blackPearl',pearl=p.kind!=='bubble',radius=black?10:9;
+        c.save();c.globalAlpha=.85+Math.sin(t*4+p.x)*.12;
+        const shine=c.createRadialGradient(p.x-3,p.y-4,0,p.x,p.y,radius);
+        shine.addColorStop(0,black?'#dbd4f5':pearl?'#fffef0':'#e0ffff');shine.addColorStop(.28,black?'#7d7397':pearl?'#f2e9cb':'#acdfe7');shine.addColorStop(1,black?'#161d32':pearl?'#9f9b80':'#5cbbc8');
+        c.fillStyle=shine;c.strokeStyle=black?'#c4abe8':'#f2f6dcaa';c.lineWidth=1.4;c.beginPath();c.arc(p.x,p.y,radius,0,TAU);c.fill();c.stroke();
+        c.globalAlpha=.22;c.beginPath();c.arc(p.x,p.y,radius+7+Math.sin(t*3),0,TAU);c.stroke();c.restore();
+      }
       this.fish(c,g.p,t,true);
       if(g.p.biteFlash>0){c.save();c.globalAlpha=g.p.biteFlash/.19;c.strokeStyle='#efffd3';c.lineWidth=1.6;c.beginPath();c.arc(mouth.x,mouth.y,mouth.r+4+(1-g.p.biteFlash/.19)*7,0,TAU);c.stroke();c.restore();}
       if(g.elapsed<9){c.fillStyle='#e2f4db';c.font='12px sans-serif';c.textAlign='center';c.fillText('你',g.p.x,g.p.y-g.p.size*.35-19);}
