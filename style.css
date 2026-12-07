@@ -35,3 +35,55 @@
 .frame-tools button{border:1px solid #99bfaf55;border-radius:4px;min-width:47px}
 .frame-tools output{color:#d1e8d9;font:11px ui-monospace,monospace;white-space:nowrap}
 .sheet-links{margin:9px 0 15px;gap:18px}.sheet-links a{border-bottom:1px solid #89b8a966}
+
+/* Campaign and exploration share the sea preview, with independent entry points. */
+.hero-actions .button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;min-height:68px;min-width:166px;padding:10px 20px}
+.hero-actions strong{font-size:16px;font-weight:600}
+.hero-actions small{font-size:12px;letter-spacing:.02em;opacity:.88}
+.route-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;margin-bottom:24px;border:1px solid #97d9bf55;border-radius:5px;background:linear-gradient(105deg,#1c5255a8,#0a303b66)}
+.route-bar small,.route-bar strong{display:block}
+.route-bar small{color:#b2dfcd;letter-spacing:.06em;margin-bottom:6px;font-size:13px}
+.route-bar strong{font-size:18px;font-weight:500}
+.route-bar .button{flex:none;font-size:14px;min-height:42px}
+.level-tile.current{border-color:var(--aqua);background:#6dd9b619}
+.level-tile.current .level-caption{color:var(--aqua)}
+.level-tile:disabled,.level-tile:disabled:hover{cursor:not-allowed;opacity:1;background:#061d2670;border-color:#b5d1cc20;transform:none}
+.level-tile:disabled .level-number,.level-tile:disabled .level-title{color:#91a6a9}
+.level-tile .level-title{font-size:14px}
+.level-tile .level-caption{color:#9bb6b4;font-size:12px;line-height:1.4}
+.lock-icon{width:17px;height:17px;color:#94adad}
+#exploreMapBtn small{font-size:12px;color:#b2d4c8}
+.exploring #hudHearts{letter-spacing:.08em;color:#b8f1d2;font-weight:600}
+.exploring #hudTime{min-width:0;font-size:23px}
+.exploring .growth-track>i{display:none}
+.exploring .danger-dot{background:#a2c1c1}
+.jelly-dot{background:#d9bfff}
+.game-legend{bottom:9px;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:98%;padding:5px 14px;border-radius:18px;background:#032330c9;color:#edf7f3;white-space:nowrap}
+.game-legend>span:first-child{margin-left:0}
+#dangerHint{font-weight:400}
+.ability button:disabled{cursor:default}
+.ability button>div,.growth-label,.game-legend,.tutorial small{font-size:12px}
+.ability small,.growth-footer{font-size:11px}
+.tutorial small{line-height:1.65}
+.home-footer>span:first-child{font-size:12px}
+@media(max-width:700px){
+  .hero-actions .button{min-width:0;min-height:62px;padding:10px 13px}
+  .hero-actions strong{font-size:14px}
+  .hero-actions small{font-size:11px}
+  .route-bar{padding:12px;gap:10px;margin-bottom:16px}
+  .route-bar strong{font-size:15px}
+  .route-bar .button{padding:0 11px;font-size:13px}
+  .level-grid{gap:7px}
+  .level-tile{padding:10px 8px}
+  .level-tile .level-title{font-size:13px}
+  .level-tile .level-caption{font-size:11px}
+  .level-stars{top:15px}
+  .game-legend{font-size:10px;gap:3px;padding:4px 8px;bottom:11px}
+  .hud-location small{letter-spacing:0;font-size:9px}
+  .exploring #hudTime{font-size:17px}
+  .tutorial small,.growth-footer{font-size:10px}
+}
+
+@media(max-height:560px) and (orientation:landscape){
+  .game-legend{bottom:2px;font-size:10px;padding-block:3px}
+}

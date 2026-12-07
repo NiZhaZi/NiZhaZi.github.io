@@ -2,18 +2,22 @@
 window.OceanEngine = (() => {
   const {clamp}=OceanRender,G=OceanGeometry,E=OceanEcology;
   const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[(Math.random()*a.length)|0];
+  const sizeAt=fraction=>64+112*Math.pow(clamp(fraction,0,1),.78);
+  const stingDuration=1.5;
   class Game {
     constructor(renderer,audio,events={}){this.r=renderer;this.audio=audio;this.events=events;this.state='idle';this.keys=new Set();this.mouse=null;this.touch=false;this.fish=[];this.ambient=[];this.particles=[];this.pickups=[];}
     start(levelId,mode='classic',playerId){
-      this.level=OceanData.levels[clamp(levelId|0,0,47)];this.map=OceanData.maps[this.level.map];this.mode=mode;this.state='playing';this.elapsed=0;this.remaining=this.level.time;this.score=0;this.eaten=0;this.chain=0;this.maxChain=0;this.chainTime=0;this.hits=0;this.shake=0;this.suction=0;this.suckCooldown=0;this.spawnClock=0;this.pickupClock=7;this.wave=1;this.fish=[];this.ambient=[];this.particles=[];this.pickups=[];this.mouse=null;this.keys.clear();this.seen=new Set();
+      this.level=OceanData.levels[clamp(levelId|0,0,OceanData.levels.length-1)];this.map=OceanData.maps[this.level.map];this.mode=mode;this.state='playing';this.elapsed=0;this.remaining=this.free?Infinity:this.level.time;this.score=0;this.eaten=0;this.chain=0;this.maxChain=0;this.chainTime=0;this.hits=0;this.shake=0;this.suction=0;this.suckCooldown=0;this.spawnClock=0;this.pickupClock=7;this.fish=[];this.ambient=[];this.particles=[];this.pickups=[];this.mouse=null;this.keys.clear();this.seen=new Set();this.runSaved=false;
       this.npcEaten=0;this.clamEaten=0;this.bounces=0;
-      const b=this.bounds(),chosen=OceanData.classicPlayers.includes(playerId)?playerId:this.map.player;this.p={id:chosen,isPlayer:true,x:this.r.W*.38,y:(b.top+b.bottom)/2,size:64,xp:0,dir:1,vx:0,vy:0,energy:100,dash:0,dashCooldown:0,lives:3,invincible:3,frenzy:0,stun:0,phase:0,biteFlash:0};
+      const b=this.bounds(),chosen=OceanData.classicPlayers.includes(playerId)?playerId:this.map.player;this.p={id:chosen,isPlayer:true,x:this.r.W*.38,y:(b.top+b.bottom)/2,size:sizeAt(this.free?1:0),xp:this.free?this.level.goal:0,dir:1,vx:0,vy:0,energy:100,dash:0,dashCooldown:0,lives:this.free?Infinity:3,invincible:this.free?0:3,frenzy:0,stun:0,dizzy:0,stingGrace:0,phase:0,biteFlash:0};
       for(let i=0;i<this.level.density;i++)this.spawnFish(true,i<this.level.threats?'predator':undefined);
       for(const id of [38,43])if([...this.map.medium,...this.map.large].includes(id)&&!this.fish.some(f=>f.id===id))this.spawnFish(true,'medium',id);
       for(let i=0;i<2;i++)this.spawnAmbient(true);
       this.clams=E.makeClams(this);
-      this.audio.scene(this.map.id,true);this.events.onStart?.(this);this.encounter(chosen);this.events.onToast?.(OceanData.species[chosen].name,mode==='explore'?'自由探索 · 用嘴接近小鱼':'用嘴接触小鱼，填满成长条');
+      this.audio.scene(this.map.id,true);this.events.onStart?.(this);this.encounter(chosen);this.events.onToast?.(OceanData.species[chosen].name,this.free?'无敌探索 · 最大形态 · 不限时':'第 '+(this.level.id+1)+' 关 · '+this.level.title);
     }
+    get free(){return this.mode==='explore'}
+    get vulnerable(){return !this.free&&this.p.invincible<=0}
     bounds(){const s=this.r.scale||1;return {left:28,right:this.r.W-28,top:90/s,bottom:this.r.H-(this.r.width<700?182:136)/s};}
     spawnFish(initial=false,force,requestedId){
       const m=this.map,b=this.bounds(),roll=Math.random(),kind=force||(roll<.58?'small':roll<.83?'medium':roll<.97?'large':'hazard');
@@ -33,27 +37,52 @@ window.OceanEngine = (() => {
     }
     spawnAmbient(initial=false){const ids=this.map.ambient.filter(id=>id!==52);if(!ids.length)return;const dir=Math.random()<.5?1:-1,id=pick(ids),s=OceanData.species[id],large=[27,28,32,58].includes(id),bottom=s.benthic;this.ambient.push({id,size:bottom?rnd(65,105):large?rnd(310,450):rnd(140,220),x:initial?rnd(0,this.r.W):(dir>0?-450:this.r.W+450),y:bottom?this.bounds().bottom+25:rnd(this.r.H*.19,this.r.H*.65),dir,vx:dir*(bottom?rnd(2,5):rnd(24,40)),alpha:bottom?.75:.45,phase:rnd(0,6)});}
     canEat(f){return !E.puffed(f)&&f.kind!=='hazard'&&OceanData.species[f.id]?.role!=='neutral'&&f.size<=this.p.size*.88;}
-    isDanger(f){return !E.puffed(f)&&OceanData.species[f.id]?.role!=='neutral'&&(f.kind==='hazard'||f.size>this.p.size*1.20);}
-    dash(){const p=this.p;if(this.state!=='playing'||p.energy<28||p.dashCooldown>0||p.stun>0)return false;p.energy-=28;p.dash=.4;p.dashCooldown=.7;this.audio.dash();return true;}
-    suck(){if(this.state!=='playing'||this.suckCooldown>0)return false;this.suction=1.4;this.suckCooldown=8;this.audio.tone(150,.3,'sine',.07,420);return true;}
+    isDanger(f){return !E.puffed(f)&&OceanData.species[f.id]?.role!=='neutral'&&(f.kind==='hazard'||(!this.free&&f.size>this.p.size*1.20));}
+    dash(aim){
+      const p=this.p;
+      if(this.state!=='playing'||p.energy<28||p.dashCooldown>0||p.stun>0||p.dizzy>0)return false;
+      // A click close to the fish still gives a real burst. Don't swim back
+      // towards a stationary cursor after passing the point that was clicked.
+      p.dashAim=null;
+      if(aim){
+        const dx=aim.x-p.x,dy=aim.y-p.y,d=Math.hypot(dx,dy);
+        p.dashAim=d>5?{x:dx/d,y:dy/d}:{x:p.dir,y:0};
+        this.mouse=d>320?aim:null;
+      }
+      p.energy-=28;p.dash=.4;p.dashCooldown=.7;this.audio.dash();return true;
+    }
+    suck(){if(this.state!=='playing'||this.p.dizzy>0||this.suckCooldown>0)return false;this.suction=1.4;this.suckCooldown=8;this.audio.tone(150,.3,'sine',.07,420);return true;}
+    checkStings(){
+      const p=this.p;
+      for(const jelly of this.fish){
+        if(jelly.kind!=='hazard')continue;
+        const touching=G.touches(p,jelly),entered=touching&&!jelly.touchingPlayer;
+        jelly.touchingPlayer=touching;
+        if(!entered||p.stingGrace>0)continue;
+        p.dizzy=stingDuration;p.stingGrace=stingDuration+1;
+        p.vx=p.vy=p.dash=p.biteTime=p.gape=this.suction=0;
+        this.burst(p.x,p.y,'#e1d2ff',10);
+        this.audio.tone(480,.28,'sine',.09,160);
+      }
+    }
     pause(){if(this.state==='playing'){this.state='paused';this.audio.scene(this.map.id,false);this.keys.clear();this.mouse=null;this.events.onPause?.()}}
     resume(){if(this.state==='paused'){this.state='playing';this.audio.scene(this.map.id,true);this.mouse=null;this.keys.clear()}}
     burst(x,y,color,n=9){for(let i=0;i<n;i++){if(this.particles.length>160)break;const life=rnd(.35,.8);this.particles.push({x,y,vx:rnd(-60,60),vy:rnd(-60,60),r:rnd(1,3.5),life,max:life,color})}}
     float(x,y,text,color='#e7f4d0',big=false){this.particles.push({x,y,vx:0,vy:-28,r:0,life:1,max:1,color,text,big})}
     encounter(id){if(this.seen.has(id))return;this.seen.add(id);this.events.onEncounter?.(id)}
     eat(index){
-      const f=this.fish[index],p=this.p;if(!f||!this.canEat(f))return false;
+      const f=this.fish[index],p=this.p;if(!f||p.dizzy>0||!this.canEat(f))return false;
       this.fish.splice(index,1);this.eaten++;this.chain=this.chainTime>0?this.chain+1:1;this.chainTime=2.8;this.maxChain=Math.max(this.maxChain,this.chain);
       const mult=Math.min(5,1+Math.floor(this.chain/5)),xp=(f.kind==='small'?2:f.kind==='medium'?4:7)*(p.frenzy>0?1.25:1),score=Math.round((f.size+10)*mult*(p.frenzy>0?2:1));
-      this.score+=score;const before=Math.floor(Math.min(.999,p.xp/this.level.goal)*3);p.xp+=xp;const fraction=clamp(p.xp/this.level.goal,0,1);p.size=64+112*Math.pow(fraction,.78);const after=Math.floor(Math.min(.999,fraction)*3);
+      this.score+=score;const before=Math.floor(Math.min(.999,p.xp/this.level.goal)*3);p.xp=Math.min(this.level.goal,p.xp+xp);const fraction=p.xp/this.level.goal;p.size=sizeAt(fraction);const after=Math.floor(Math.min(.999,fraction)*3);
       const mouth=G.mouth(p);p.biteFlash=.19;this.burst(mouth.x,mouth.y,'#dbe9b9',6);this.float(mouth.x,mouth.y-15,'+'+score);OceanMotion.bitePose(p);this.audio.eat(this.chain,f.size);this.encounter(f.id);
       if(after>before){this.audio.tone(660,.2,'sine',.15,1100);this.events.onToast?.('长大了！',after===1?'现在可以吞食中型鱼':'现在可以挑战更大的鱼')}
-      if(this.chain%10===0){p.frenzy=8;this.events.onToast?.('吞食狂潮','8 秒内得分翻倍 · 成长加速');this.audio.tone(850,.35,'triangle',.07,1250)}
-      if(p.xp>=this.level.goal){if(this.mode==='classic')this.finish(true);else{this.wave++;p.xp=0;p.size=64;p.invincible=3;this.events.onToast?.('第 '+this.wave+' 轮探索','重新从幼鱼开始，继续积累分数');this.events.onExploreCycle?.(this)}}
+      if(this.chain%10===0){p.frenzy=8;this.events.onToast?.('吞食狂潮',this.free?'8 秒内得分翻倍':'8 秒内得分翻倍 · 成长加速');this.audio.tone(850,.35,'triangle',.07,1250)}
+      if(!this.free&&p.xp>=this.level.goal)this.finish(true);
       return true;
     }
-    damage(f){const p=this.p;if(p.invincible>0)return;p.lives--;this.hits++;p.invincible=3;p.stun=.5;this.shake=.6;this.chain=0;this.chainTime=0;p.frenzy=0;this.audio.hit();this.burst(p.x,p.y,'#f3bd9b',14);this.float(p.x,p.y-30,'−1 生命','#f5c5a1',true);const away=Math.sign(p.x-f.x)||1;p.x=clamp(p.x+away*75,40,this.r.W-40);this.mouse=null;if(p.lives<=0)this.finish(false);}
-    finish(won){if(this.state!=='playing')return;this.state='ended';this.audio.scene(this.map.id,false);this.keys.clear();const stars=won?clamp(1+(this.p.lives===3?1:0)+(this.remaining>this.level.time*.3||this.maxChain>=12?1:0),1,3):0;if(won)this.audio.win();this.events.onFinish?.({won,stars,score:this.score,eaten:this.eaten,maxChain:this.maxChain,level:this.level.id,mode:this.mode,time:this.elapsed,wave:this.wave,discovered:[...this.seen]});}
+    damage(f){const p=this.p;if(!this.vulnerable)return;p.lives--;this.hits++;p.invincible=3;p.stun=.5;p.dizzy=0;this.shake=.6;this.chain=0;this.chainTime=0;p.frenzy=0;this.audio.hit();this.burst(p.x,p.y,'#f3bd9b',14);this.float(p.x,p.y-30,'−1 生命','#f5c5a1',true);const away=Math.sign(p.x-f.x)||1;p.x=clamp(p.x+away*75,40,this.r.W-40);this.mouse=null;if(p.lives<=0)this.finish(false);}
+    finish(won){if(this.state!=='playing'||this.free)return;this.state='ended';this.audio.scene(this.map.id,false);this.keys.clear();const stars=won?clamp(1+(this.p.lives===3?1:0)+(this.remaining>this.level.time*.3||this.maxChain>=12?1:0),1,3):0;if(won)this.audio.win();this.events.onFinish?.({won,stars,score:this.score,eaten:this.eaten,maxChain:this.maxChain,level:this.level.id,mode:this.mode,time:this.elapsed,discovered:[...this.seen]});}
     stop(){this.audio.scene(this.map?.id??0,false);this.state='idle';this.keys.clear();this.mouse=null;}
     update(dt){
       if(this.state!=='playing')return;dt=Math.min(.04,dt);this.elapsed+=dt;const p=this.p,b=this.bounds();
@@ -61,23 +90,25 @@ window.OceanEngine = (() => {
       let pBefore=G.snapshot(p);
       const previous=new Map(this.fish.map(f=>[f,G.snapshot(f)]));previous.set(p,pBefore);
       for(const f of this.fish)E.updatePuffer(this,f,dt);
-      for(const prop of ['invincible','dash','dashCooldown','frenzy','stun','biteFlash'])p[prop]=Math.max(0,p[prop]-dt);
+      for(const prop of ['invincible','dash','dashCooldown','frenzy','stun','dizzy','stingGrace','biteFlash'])p[prop]=Math.max(0,p[prop]-dt);
       p.energy=Math.min(100,p.energy+dt*13);this.suction=Math.max(0,this.suction-dt);this.suckCooldown=Math.max(0,this.suckCooldown-dt);this.shake=Math.max(0,this.shake-dt);this.chainTime=Math.max(0,this.chainTime-dt);if(!this.chainTime)this.chain=0;
       let ix=0,iy=0,tx=0,ty=0;const k=this.keys;if(k.has('ArrowLeft')||k.has('a'))ix--;if(k.has('ArrowRight')||k.has('d'))ix++;if(k.has('ArrowUp')||k.has('w'))iy--;if(k.has('ArrowDown')||k.has('s'))iy++;
       const speed=(p.dash>0?720:300)*(p.frenzy>0?1.12:1)*(p.stun>0?.32:1);
-      if(ix||iy){const l=Math.hypot(ix,iy);tx=ix/l*speed;ty=iy/l*speed;this.mouse=null}else if(this.mouse){const dx=this.mouse.x-p.x,dy=this.mouse.y-p.y,d=Math.hypot(dx,dy),v=Math.min(speed,d*5);if(d>2){tx=dx/d*v;ty=dy/d*v}}
+      if(p.dizzy>0){tx=ty=0;}
+      else if(p.dash>0&&p.dashAim){tx=p.dashAim.x*speed;ty=p.dashAim.y*speed;}
+      else if(ix||iy){const l=Math.hypot(ix,iy);tx=ix/l*speed;ty=iy/l*speed;this.mouse=null}else if(this.mouse){const dx=this.mouse.x-p.x,dy=this.mouse.y-p.y,d=Math.hypot(dx,dy),v=Math.min(speed,d*5);if(d>2){tx=dx/d*v;ty=dy/d*v}}
       else if(p.dash>0)tx=p.dir*speed;
       const smooth=1-Math.exp(-dt*(p.dash>0?17:9));p.vx+=(tx-p.vx)*smooth;p.vy+=(ty-p.vy)*smooth;
       E.driftKnockback(p,dt);p.x=clamp(p.x+p.vx*dt+Math.sin(this.elapsed*.3)*this.map.current*dt,b.left,b.right);p.y=clamp(p.y+p.vy*dt,b.top+10,Math.max(b.top+15,b.bottom));OceanMotion.turn(p,Math.abs(p.vx)>12?Math.sign(p.vx):p.dir,dt);
       const mouthBefore=G.mouth(p),range=42+p.size*.36,front=Math.cos(OceanMotion.yaw(p));
       const nearMeal=this.fish.some(f=>this.canEat(f)&&(f.x-p.x)*front>0&&Math.hypot(f.x-mouthBefore.x,f.y-mouthBefore.y)<range+f.size*.33);
-      OceanMotion.jaw(p,dt,nearMeal||this.suction>0,this.elapsed);
+      OceanMotion.jaw(p,dt,p.dizzy<=0&&(nearMeal||this.suction>0),this.elapsed);
       for(let i=this.fish.length-1;i>=0;i--){const f=this.fish[i],species=OceanData.species[f.id];f.age+=dt;f.rest=Math.max(0,f.rest-dt);f.digest=Math.max(0,(f.digest||0)-dt);const dx=p.x-f.x,dy=p.y-f.y,d=Math.hypot(dx,dy),danger=this.isDanger(f);let vx=f.dir*f.speed,vy=Math.sin(this.elapsed*.9+f.phase)*(species.benthic?3:12);
         if(f.kind==='hazard'){vy=Math.sin(this.elapsed+f.phase)*20-4;vx=f.dir*f.speed*.5;}
         else{
           if(f.rest===0&&f.chaseLeft<=0&&!f.digest){f.prey=E.chooseTarget(this,f);if(f.prey){f.chaseLeft=.95+this.level.local*.035;f.chasing=f.prey===p;}}
           if(f.chaseLeft>0){
-            const target=f.prey,valid=target&&(target===p?p.invincible<=0:this.fish.includes(target)&&E.canNpcEat(f,target));
+            const target=f.prey,valid=target&&(target===p?this.vulnerable:this.fish.includes(target)&&E.canNpcEat(f,target));
             if(!valid||Math.hypot(target.x-f.x,target.y-f.y)>310)f.chaseLeft=0;
             else{f.chaseLeft-=dt;const cs=target===p?112+this.level.local*3:125,mouth=G.mouth(f),body=G.body(target),ax=body.x-mouth.x,ay=body.y-mouth.y,ad=Math.hypot(ax,ay)||1;vx=ax/ad*cs;vy=ay/ad*cs;}
             if(f.chaseLeft<=0){f.rest=rnd(5.5,7);f.chasing=false;f.prey=null;}
@@ -93,9 +124,11 @@ window.OceanEngine = (() => {
         if(d<260)this.encounter(f.id);
       }
       if(E.bouncePuffers(this,previous))pBefore=previous.get(p);
+      this.checkStings();
       for(let i=this.fish.length-1;i>=0;i--){const f=this.fish[i],fBefore=previous.get(f),danger=this.isDanger(f);
-        if(this.canEat(f)&&G.bite(p,pBefore,f,fBefore)){this.eat(i);pBefore={...pBefore,size:p.size};if(this.state!=='playing')return}
-        else if(p.invincible<=0&&danger&&(f.kind==='hazard'?G.touches(p,f):G.bite(f,fBefore,p,pBefore))){if(f.kind!=='hazard')OceanMotion.bitePose(f);this.damage(f);pBefore=G.snapshot(p);if(this.state!=='playing')return}
+        if(f.kind==='hazard')continue;
+        if(p.dizzy<=0&&this.canEat(f)&&G.bite(p,pBefore,f,fBefore)){this.eat(i);pBefore={...pBefore,size:p.size};if(this.state!=='playing')return}
+        else if(this.vulnerable&&danger&&G.bite(f,fBefore,p,pBefore)){OceanMotion.bitePose(f);this.damage(f);pBefore=G.snapshot(p);if(this.state!=='playing')return}
       }
       E.feedNpcs(this,previous);E.updateClams(this,dt);if(this.state!=='playing')return;
       for(let i=this.ambient.length-1;i>=0;i--){const f=this.ambient[i];OceanMotion.jaw(f,dt,false,this.elapsed);f.x+=f.vx*dt;E.driftKnockback(f,dt);if(f.x>-f.size*.5&&f.x<this.r.W+f.size*.5)this.encounter(f.id);if(f.x<-f.size||f.x>this.r.W+f.size)this.ambient.splice(i,1)}
@@ -103,7 +136,7 @@ window.OceanEngine = (() => {
       this.spawnClock-=dt;if(this.spawnClock<=0){this.spawnClock=.32;const pc=this.fish.filter(f=>f.kind==='predator').length;if(pc<this.level.threats)this.spawnFish(false,'predator');else if(this.fish.length<this.level.density)this.spawnFish();const edible=this.fish.filter(f=>this.canEat(f)).length;if(edible<12&&this.fish.length<this.level.density+8)this.spawnFish(false,'small');}
       this.pickupClock-=dt;if(this.pickupClock<=0){this.pickupClock=rnd(9,13);this.pickups.push({x:rnd(80,this.r.W-80),y:rnd(b.top+50,b.bottom-30),kind:Math.random()<.55?'pearl':'bubble',life:14})}
       for(let i=this.pickups.length-1;i>=0;i--){const q=this.pickups[i];q.life-=dt;const mouth=G.mouth(p),pearl=q.kind!=='bubble',reach=pearl?mouth.r+10:p.size*.38+10,origin=pearl?mouth:p;
-        if(Math.hypot(q.x-origin.x,q.y-origin.y)<reach){if(pearl){const black=q.kind==='blackPearl',value=black?1000:250;this.score+=value;this.float(q.x,q.y,(black?'黑珍珠':'白珍珠')+' +'+value,black?'#d7c6ff':'#f1dfab')}else{p.energy=100;this.remaining+=8;this.float(q.x,q.y,this.mode==='classic'?'+8 秒 · 冲刺充满':'冲刺充满','#c8f0ed')}this.audio.tone(1047,.15,'sine',.12,1600);q.life=0;}if(q.life<=0)this.pickups.splice(i,1)}
+        if(p.dizzy<=0&&Math.hypot(q.x-origin.x,q.y-origin.y)<reach){if(pearl){const black=q.kind==='blackPearl',value=black?1000:250;this.score+=value;this.float(q.x,q.y,(black?'黑珍珠':'白珍珠')+' +'+value,black?'#d7c6ff':'#f1dfab')}else{p.energy=100;if(!this.free)this.remaining+=8;this.float(q.x,q.y,this.free?'冲刺充满':'+8 秒 · 冲刺充满','#c8f0ed')}this.audio.tone(1047,.15,'sine',.12,1600);q.life=0;}if(q.life<=0)this.pickups.splice(i,1)}
       for(let i=this.particles.length-1;i>=0;i--){const q=this.particles[i];q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.life<=0)this.particles.splice(i,1)}
       this.events.onUpdate?.(this);
     }

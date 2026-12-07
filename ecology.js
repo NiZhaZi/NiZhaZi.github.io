@@ -21,7 +21,7 @@ window.OceanEcology=(()=>{
       const d=visible(target,210);
       if(d!==null&&d*.65<weight){best=target;weight=d*.65;}
     }
-    if(['large','predator'].includes(hunter.kind)&&game.isDanger(hunter)&&game.p.invincible<=0&&
+    if(['large','predator'].includes(hunter.kind)&&game.isDanger(hunter)&&game.vulnerable&&
       !game.fish.some(f=>f!==hunter&&f.chasing&&f.chaseLeft>0)){
       const d=visible(game.p,150);
       if(d!==null&&d*1.35<weight)best=game.p;
@@ -121,7 +121,7 @@ window.OceanEcology=(()=>{
       count++;game.burst(f.x,f.y,'#d3e7df',5);return false;
     });
     game.clamEaten+=count;
-    if(inClam(clam,game.p)&&game.p.invincible<=0){game.damage(clam);game.clamEaten++;}
+    if(game.vulnerable&&inClam(clam,game.p)){game.damage(clam);game.clamEaten++;}
     game.burst(center.x,center.y,'#e2ecd5',9);
     if(Math.hypot(game.p.x-clam.x,game.p.y-clam.y)<420)game.audio.tone(120,.09,'triangle',.09,60);
   }

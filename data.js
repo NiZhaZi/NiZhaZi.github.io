@@ -118,6 +118,6 @@ window.OceanData = (() => {
     s.maps=maps.filter(m=>['small','medium','large','predators','hazards','ambient'].some(pool=>m[pool].includes(s.id))).map(m=>m.id);
   }
   const levels=maps.flatMap(m=>m.stages.map((title,n)=>({id:m.id*6+n,map:m.id,local:n,title,goal:64+n*9+m.id*4,time:190-n*6,density:30+n*2,threats:1+Math.floor(n/3),subtitle:n===5?'海域终章':n<2?'适应海域':n<4?'成长挑战':'生存进阶'})));
-  const roleNames={school:'群游鱼类',reef:'礁区鱼类',hunter:'捕食鱼类',apex:'大型追逐者',neutral:'环境生物',hazard:'接触危险',bottom:'近底生物',squid:'敏捷游泳者',deep:'深水猎手'};
+  const roleNames={school:'群游鱼类',reef:'礁区鱼类',hunter:'捕食鱼类',apex:'大型追逐者',neutral:'环境生物',hazard:'接触眩晕',bottom:'近底生物',squid:'敏捷游泳者',deep:'深水猎手'};
   return {species,maps,levels,roleNames,classicPlayers};
 })();

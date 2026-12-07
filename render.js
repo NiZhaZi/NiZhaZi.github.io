@@ -115,6 +115,22 @@ window.OceanRender = (() => {
         if(!narrow)this.fish(c,{animClock:this.reduced?0:t,id:m.small[Math.min(2,m.small.length-1)],x:w*.91+Math.sin(t*.28)*10,y:h*.59+Math.sin(t*.4)*14,size:100,dir:-1,alpha:.8,phase:4},t);
       }
     }
+    drawDizzy(p,t){
+      const c=this.ctx,body=OceanGeometry.body(p),s=1/this.scale;
+      const x=clamp(body.x,48*s,this.W-48*s),y=Math.max(99*s,body.y-body.ry-19*s);
+      c.save();c.translate(x,y);c.scale(s,s);
+      c.lineWidth=1.5;c.strokeStyle='#d5b9ff';c.fillStyle='#102342dc';
+      c.beginPath();c.ellipse(0,0,24,6,0,0,TAU);c.fill();c.stroke();
+      c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
+      c.strokeStyle='#14223c';c.lineWidth=3;c.font='bold 17px sans-serif';
+      for(let i=0;i<3;i++){
+        const a=(this.reduced?0:t*5)+i*TAU/3,dx=Math.cos(a)*24,dy=Math.sin(a)*6;
+        c.fillStyle='#ffe394';c.strokeText('★',dx,dy);c.fillText('★',dx,dy);
+      }
+      const label='眩晕 '+(Math.ceil(p.dizzy*10)/10).toFixed(1)+' 秒';
+      c.font='600 14px sans-serif';c.fillStyle='#f4e7ff';c.strokeText(label,0,-23);c.fillText(label,0,-23);
+      c.restore();
+    }
     game(g,t){
       this.start();const c=this.ctx;this.background(g.map.id,t);
       if(g.shake>0)c.translate((Math.random()-.5)*g.shake*10,(Math.random()-.5)*g.shake*10);
@@ -124,12 +140,17 @@ window.OceanRender = (() => {
         this.fish(c,clam,t);
         const warning=clam.clamState==='warning'||clam.clamState==='closing';
         if(warning){c.save();c.strokeStyle='#ffbe88';c.globalAlpha=.5+.4*Math.sin(t*19)**2;c.lineWidth=2;c.beginPath();c.ellipse(clam.x,clam.y+clam.size*.04,clam.size*.39,clam.size*.20,0,0,TAU);c.stroke();c.restore();}
-        if(this.labels){c.font='12px sans-serif';c.textAlign='center';c.fillStyle=warning?'#ffe1bd':'#d4e5db';
-          c.fillText(warning?'即将闭合 · 快离开':clam.clamState==='open'?'开口 · 用嘴拾取珍珠':'砗磲 · 固定在礁底',clam.x,clam.y-clam.size*.47-12);}
+        if(this.labels){
+          const label=warning?(g.free?'砗磲即将闭合':'即将闭合 · 快离开'):clam.clamState==='open'?'开口 · 用嘴拾取珍珠':'砗磲 · 固定在礁底';
+          const y=clam.y-clam.size*.47-12;
+          c.save();c.font='600 '+(13/this.scale)+'px sans-serif';c.textAlign='center';
+          c.lineJoin='round';c.strokeStyle='#09273cdc';c.lineWidth=3/this.scale;c.strokeText(label,clam.x,y);
+          c.fillStyle=warning?'#ffe1bd':'#e3f3ea';c.fillText(label,clam.x,y);c.restore();
+        }
       }
       for(const f of g.fish){
         this.fish(c,f,t);const dist=Math.hypot(f.x-g.p.x,f.y-g.p.y),edible=g.canEat(f),danger=g.isDanger(f),sp=this.sprites[f.id],fh=f.size*(sp?sp.height/sp.width:.4);
-        if(dist<220&&this.labels){if(edible||danger){c.fillStyle=edible?'#c6ebc5':'#f4ba99';c.globalAlpha=.85;c.beginPath();c.arc(f.x,f.y-fh*.55-9,2.3,0,TAU);c.fill();c.globalAlpha=1;}if(danger&&f.chasing){c.font='bold 16px sans-serif';c.textAlign='center';c.fillStyle='#ffe1b8';c.fillText('!',f.x,f.y-fh*.55-18);}}
+        if(dist<220&&this.labels){if(edible||danger){c.fillStyle=edible?'#c6ebc5':f.kind==='hazard'?'#d9bfff':'#f4ba99';c.globalAlpha=.85;c.beginPath();c.arc(f.x,f.y-fh*.55-9,2.3,0,TAU);c.fill();c.globalAlpha=1;}if(danger&&f.chasing){c.font='bold 16px sans-serif';c.textAlign='center';c.fillStyle='#ffe1b8';c.fillText('!',f.x,f.y-fh*.55-18);}}
         if(OceanEcology.puffed(f)&&this.labels&&dist<300){c.font='12px sans-serif';c.textAlign='center';c.fillStyle='#d5eee6';c.fillText('膨胀 · 会弹开',f.x,f.y-f.size*.52-10);}
       }
       const mouth=OceanGeometry.mouth(g.p);
@@ -144,10 +165,11 @@ window.OceanRender = (() => {
       }
       this.fish(c,g.p,t,true);
       if(g.p.biteFlash>0){c.save();c.globalAlpha=g.p.biteFlash/.19;c.strokeStyle='#efffd3';c.lineWidth=1.6;c.beginPath();c.arc(mouth.x,mouth.y,mouth.r+4+(1-g.p.biteFlash/.19)*7,0,TAU);c.stroke();c.restore();}
-      if(g.elapsed<9){c.fillStyle='#e2f4db';c.font='12px sans-serif';c.textAlign='center';c.fillText('你',g.p.x,g.p.y-g.p.size*.35-19);}
+      if(g.elapsed<9&&!g.p.dizzy){c.fillStyle='#e2f4db';c.font='12px sans-serif';c.textAlign='center';c.fillText('你',g.p.x,g.p.y-g.p.size*.35-19);}
       if(g.map.dark){const grad=c.createRadialGradient(g.p.x,g.p.y,100,g.p.x,g.p.y,Math.max(this.W,this.H)*.7);grad.addColorStop(0,'#01081700');grad.addColorStop(1,`rgba(1,5,18,${g.map.dark})`);c.fillStyle=grad;c.fillRect(0,0,this.W,this.H);}
       for(const p of g.particles){c.globalAlpha=Math.min(1,p.life/p.max);c.fillStyle=p.color;if(p.text){c.font=`${p.big?'600 23':'15'}px sans-serif`;c.textAlign='center';c.fillText(p.text,p.x,p.y);}else{c.beginPath();c.arc(p.x,p.y,p.r,0,TAU);c.fill();}}c.globalAlpha=1;
       if(g.p.frenzy>0){const grad=c.createLinearGradient(0,0,0,this.H);grad.addColorStop(0,'#f9d68414');grad.addColorStop(.5,'#f9d68400');grad.addColorStop(1,'#f9d68414');c.fillStyle=grad;c.fillRect(0,0,this.W,this.H);}
+      if(g.p.dizzy>0)this.drawDizzy(g.p,t);
     }
   }
   return {Renderer,clamp};
