@@ -4,7 +4,7 @@ window.OceanEcology=(()=>{
   const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
   const isPuffer=f=>OceanData.species[f.id]?.puffer===true;
   const puffed=f=>isPuffer(f)&&(f.puff||0)>.12;
-  const ordinary=f=>f.kind!=='hazard'&&OceanData.species[f.id]?.role!=='neutral'&&!f.clam;
+  const ordinary=f=>f.kind!=='hazard'&&f.id!==53&&!f.pull&&OceanData.species[f.id]?.role!=='neutral'&&!f.clam;
   const canNpcEat=(a,b)=>a!==b&&ordinary(a)&&ordinary(b)&&!puffed(a)&&!puffed(b)&&b.size<=a.size*.76;
 
   function chooseTarget(game,hunter){
@@ -66,7 +66,7 @@ window.OceanEcology=(()=>{
           other.knockX=nx*250;other.knockY=ny*250;other.bounceWait=.45;
           puff.knockX=-nx*45;puff.knockY=-ny*45;
           if(other===game.p){other.stun=Math.max(other.stun,.18);game.mouse=null;
-            game.float(other.x,other.y-26,'弹开','#b9ede3');game.audio.tone(180,.12,'sine',.065,450);}
+            game.float(other.x,other.y-26,'弹开','#b9ede3');game.audio.effect('pufferBounce',180,.12,'sine',.065,450);}
           game.burst(other.x,other.y,'#c3eee7',4);game.bounces++;
         }
         moved.add(other);moved.add(puff);
@@ -87,6 +87,7 @@ window.OceanEcology=(()=>{
         eaten.add(prey);game.npcEaten++;hunter.digest=1.1;hunter.prey=null;
         hunter.chaseLeft=0;hunter.chasing=false;hunter.rest=Math.max(hunter.rest,2);
         M.bitePose(hunter);const mouth=G.mouth(hunter);game.burst(mouth.x,mouth.y,'#c3ddd3',4);
+        if(Math.hypot(mouth.x-game.p.x,mouth.y-game.p.y)<300)game.audio.cue('bite2',.17,850);
         break;
       }
     }
@@ -123,7 +124,7 @@ window.OceanEcology=(()=>{
     game.clamEaten+=count;
     if(game.vulnerable&&inClam(clam,game.p)){game.damage(clam);game.clamEaten++;}
     game.burst(center.x,center.y,'#e2ecd5',9);
-    if(Math.hypot(game.p.x-clam.x,game.p.y-clam.y)<420)game.audio.tone(120,.09,'triangle',.09,60);
+    if(game.state==='playing'&&Math.hypot(game.p.x-clam.x,game.p.y-clam.y)<420)game.audio.effect('bite4',120,.09,'triangle',.09,60);
   }
   function updateClams(game,dt){
     for(const clam of game.clams){

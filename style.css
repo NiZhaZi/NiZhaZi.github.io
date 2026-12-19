@@ -87,3 +87,20 @@
 @media(max-height:560px) and (orientation:landscape){
   .game-legend{bottom:2px;font-size:10px;padding-block:3px}
 }
+
+.zone-choice,.sound-listen select{font-size:13px;color:#c3dfda}
+.zone-choice{display:flex;align-items:center;gap:12px}
+.zone-choice select,.sound-listen select{font:inherit;color:#e5f0de;background:#13333c;border:1px solid #a6c6b744;border-radius:6px;padding:7px 24px 7px 10px;cursor:pointer;max-width:100%}
+.zone-choice select{flex:1}
+.zone-choice select:focus-visible,.sound-listen select:focus-visible{outline:2px solid #d6e8bb;outline-offset:3px}
+.sound-listen select{min-width:145px;flex:1}
+.local-audio .sound-listen{margin-bottom:6px}
+.world-fauna>div{justify-content:space-between}
+.world-fauna .fauna-peek{min-width:0;max-width:16%}
+.player-choice select,.zone-choice select,.sound-listen select{
+  appearance:none;padding-right:34px;
+  background-image:linear-gradient(45deg,transparent 50%,#c9e6db 50%),linear-gradient(135deg,#c9e6db 50%,transparent 50%);
+  background-size:5px 5px;background-position:calc(100% - 17px) 52%,calc(100% - 12px) 52%;background-repeat:no-repeat
+}
+.zone-choice,.sound-listen select,.local-audio summary,.sound-listen button{font-size:14px}
+.local-audio p{font-size:13px;color:#bfdbd3}

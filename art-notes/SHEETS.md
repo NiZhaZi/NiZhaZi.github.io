@@ -1,6 +1,6 @@
 # 物种动作图集
 
-每个编号目录中有一张透明的 `sheet.webp`。从左到右阅读动作，同一种生物的所有帧使用相同的画布、比例和原点。
+每个编号目录中有一张透明的动作图集，网页版为 `sheet.webp`，离线版为 `sheet.png`。从左到右阅读动作，同一种生物的所有帧使用相同的画布、比例和原点。共 120 组，含 2,899 个动作格。
 
 | 行标 | 帧数 | 帧序 |
 | --- | ---: | --- |
@@ -15,6 +15,8 @@
 `assets/species/catalog.json` 的 `rows.eat`、`rows.swim`、`rows.turn` 保存各行的帧。单帧的 `x,y,w,h` 是图集上以像素计的裁切矩形。`mouth` 是相对于该帧左上角的归一化口部位置。`body` 依次为躯干椭圆的中心横坐标、纵坐标、横半径和纵半径，也使用相对于该帧的归一化坐标。在朝右游泳时，图像和定位点一起水平翻转。供旧工具使用的物种顶层 `mouth`、`midMouth`、`openMouth` 和 `body` 字段沿用朝右的坐标系。
 
 ## 从原画重建
+
+编号 096 至 119 的原画在 `fauna-g.png` 和 `fauna-h.png`，裁切、位置和躯干数据在对应的 `-meta.json` 中。长鳍真鲨按吻端下方的位置开口，热泉盲虾使用附肢动作。蓝指海星的下落路径与摇摆角由游戏引擎控制。
 
 1. 在项目根目录运行 `node scripts/build-species-assets.cjs`。需要 Node.js 和 `pngjs`。该步骤从原画和逐物种下颌定位生成 `art-source/pose-work/catalog.json` 及其三种侧面姿态。
 2. 运行 `python3 scripts/build-action-sheets.py`。需要 Pillow（支持 WebP）、NumPy、SciPy 和 DejaVu Sans 字体。可用 `--ids 56` 在已有完整成品上只替换大青鲨。发布目录中的 JSON 与浏览器清单由同一次构建产生。

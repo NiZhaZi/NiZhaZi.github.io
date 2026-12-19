@@ -50,7 +50,7 @@ window.OceanRender = (() => {
       for(const old of unused.slice(12))this.sheets.delete(old.id);
     }
     async prepareMap(map,player,progress){
-      const ids=new Set([player,...map.small,...map.medium,...map.large,...map.predators,...map.hazards,...map.ambient]);
+      const ids=new Set([player,...map.small,...map.medium,...map.large,...map.predators,...map.hazards,...map.ambient,...map.bonuses]);
       this.mapSheets=ids;this.trimSheets();
       let done=0;
       const items=await Promise.all([...ids].map(async id=>{
@@ -106,14 +106,47 @@ window.OceanRender = (() => {
       for(let i=0;i<count;i++){const p=this.snow[i],y=(p.y*h-(this.reduced?0:t*p.v)+h*20)%h,x=p.x*w+Math.sin(t*.3+p.phase)*8;c.globalAlpha=.09+(i%4)*.035;c.beginPath();c.arc(x,y,p.s,0,TAU);c.fill();}c.globalAlpha=1;
     }
     start(){this.ctx.setTransform(this.dpr*this.scale,0,0,this.dpr*this.scale,0,0);}
-    ambient(map,t,home=true){
-      this.start();this.background(map,t);if(!this.ready)return;const c=this.ctx,w=this.W,h=this.H,m=OceanData.maps[map];
+    ambient(map,t,home=true,zone=0){
+      this.start();this.background(map,t);if(!this.ready)return;const c=this.ctx,w=this.W,h=this.H,m=OceanData.atZone(map,zone);
       for(let i=0;i<11;i++){const id=[...m.small,...m.medium][i%([...m.small,...m.medium].length)],speed=17+i*2,x=((i*.16*w+t*speed)%(w+200))-100,y=h*(.22+(i%4)*.11)+Math.sin(t*.4+i)*12;this.fish(c,{animClock:this.reduced?0:t,id,x,y,size:31+(i%4)*12,dir:i%3?1:-1,alpha:.18+(i%3)*.1,phase:i},t);}
       if(home){const narrow=this.width<700;const hero=m.player;
         this.fish(c,{animClock:this.reduced?0:t,id:m.ambient[0]??m.predators[0],x:w*.79+Math.sin(t*.07)*28,y:h*.24,size:narrow?210:300,dir:-1,alpha:.25,phase:3},t);
         this.fish(c,{animClock:this.reduced?0:t,id:hero,x:w*(narrow?.83:.73)+Math.sin(t*.24)*22,y:h*(narrow?.32:.43)+Math.sin(t*.45)*13,size:narrow?310:390,dir:-1,alpha:narrow?.62:1},t);
         if(!narrow)this.fish(c,{animClock:this.reduced?0:t,id:m.small[Math.min(2,m.small.length-1)],x:w*.91+Math.sin(t*.28)*10,y:h*.59+Math.sin(t*.4)*14,size:100,dir:-1,alpha:.8,phase:4},t);
       }
+    }
+    drawStar(star,t){
+      const c=this.ctx,rad=star.size*.78;
+      c.save();c.translate(star.x,star.y);
+      const glow=c.createRadialGradient(0,0,2,0,0,rad);
+      glow.addColorStop(0,'#ffec9ddb');glow.addColorStop(.55,'#fff0ad75');glow.addColorStop(1,'#ffde8a00');
+      c.fillStyle=glow;c.fillRect(-rad,-rad,rad*2,rad*2);
+      if(!this.reduced)for(let i=0;i<6;i++){
+        const a=(t*.95+i*.164)%1;
+        c.fillStyle='#ffedb9';c.globalAlpha=.9*(1-a);c.beginPath();
+        c.arc(13*Math.sin(star.phase+i*8+a*3),-17-a*49,1.9-a,0,TAU);c.fill();
+      }
+      c.restore();this.fish(c,star,t);
+      if(this.labels){
+        c.save();c.textAlign='center';c.font='600 '+(12/this.scale)+'px sans-serif';c.lineJoin='round';
+        c.strokeStyle='#062438e6';c.lineWidth=3/this.scale;c.fillStyle='#ffeab0';
+        const y=star.y-star.size*.55;
+        c.strokeText('+500',star.x,y);c.fillText('+500',star.x,y);c.restore();
+      }
+    }
+    drawSuction(mouth,radius,t){
+      const c=this.ctx;c.save();c.translate(mouth.x,mouth.y);
+      c.strokeStyle='#b9eeea6e';c.lineWidth=1.4;c.setLineDash([3,10]);
+      c.beginPath();c.arc(0,0,radius,0,TAU);c.stroke();c.setLineDash([]);
+      if(!this.reduced){
+        c.lineCap='round';c.strokeStyle='#d3ffff';
+        for(let i=0;i<18;i++){
+          const a=(t*1.95+i*.618)%1,near=radius*(1-a),far=Math.min(radius,near+25);
+          c.save();c.rotate(i*2.39+t*.24);c.globalAlpha=.56*Math.sin(a*Math.PI);
+          c.beginPath();c.moveTo(near,0);c.quadraticCurveTo(near+10,1,far,6);c.stroke();c.restore();
+        }
+      }
+      c.strokeStyle='#e3ffe2cd';c.beginPath();c.arc(0,0,mouth.r,0,TAU);c.stroke();c.restore();
     }
     drawDizzy(p,t){
       const c=this.ctx,body=OceanGeometry.body(p),s=1/this.scale;
@@ -154,7 +187,8 @@ window.OceanRender = (() => {
         if(OceanEcology.puffed(f)&&this.labels&&dist<300){c.font='12px sans-serif';c.textAlign='center';c.fillStyle='#d5eee6';c.fillText('膨胀 · 会弹开',f.x,f.y-f.size*.52-10);}
       }
       const mouth=OceanGeometry.mouth(g.p);
-      if(g.suction>0){c.save();const radius=110+Math.sin(t*8)*15;c.strokeStyle='#daf5dc66';c.lineWidth=1.5;c.setLineDash([4,10]);c.beginPath();c.arc(mouth.x,mouth.y,radius,0,TAU);c.stroke();c.restore();}
+      if(g.suction>0)this.drawSuction(mouth,g.suctionRadius,t);
+      for(const star of g.stars)this.drawStar(star,t);
       for(const p of g.pickups){
         const black=p.kind==='blackPearl',pearl=p.kind!=='bubble',radius=black?10:9;
         c.save();c.globalAlpha=.85+Math.sin(t*4+p.x)*.12;

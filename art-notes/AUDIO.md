@@ -1,12 +1,30 @@
-# Ocean Feast 原创音频
+# Ocean Feast 音频
+
+## 导入的游戏音效
+
+用户提供的 Xbox 360 音效包中有 43 段单声道 16 位 PCM WAV，保存在 `assets/audio/classic/`。文件名和原始音频字节均保留。音效包没有完整关卡配乐。运行 `python scripts/import-sfx.py "音效包路径.zip"` 可重新导入。
+
+| 场景 | 使用的声音 |
+| --- | --- |
+| 捕食 | 小鱼用 playerEat，中型鱼轮换 bite1–4，大鱼用 eatGulp |
+| 操控与成长 | playerDash、playerSuck、playerGrow、playerSpawn |
+| 风险 | barracudaWarn、playerStunned、pufferBounce、playerDie、砗磲合壳的 bite4 |
+| 奖励 | starPickup、oysterPearl、bubbles1、bubbles2 |
+| 连吃 | feedingFrenzyChime、furyStart、feedingFrenzy、doubleFrenzy、furyEnd |
+| 关卡与菜单 | stageIntro、stageClear、gameOver、mouseDown |
+| 水下环境 | waterLoop 循环，浅水间歇播放 wave1 或 wave2，其他水域间歇播放 waterAmb1 或 waterAmb2 |
+
+可在设置中试听全部片段。水雷、中毒等尚无对应玩法的声音仅用于试听。关闭原版音效可切回下述原创声音。自选吞食声始终优先。
+
+## 原创配乐与备用吞食声
 
 这三首曲子的旋律、和弦、节奏和配器为本项目编写。六个文件全部由 `scripts/compose-audio.py` 合成，使用正弦振荡器、调频、滤波噪声和延迟，未采样商业录音或游戏素材。
 
 | 文件 | 曲名或用途 | 解码时长 | 制作说明 |
 | --- | --- | ---: | --- |
-| `music-reef.mp3` | 《礁缝里的光》 | 55.385 秒 | 104 BPM，24 小节。木琴主题与拨弦交错，低音推动浅海段落。 |
-| `music-blue.mp3` | 《沿着等深线》 | 46.829 秒 | 82 BPM，16 小节。带气声的长笛、分解电钢琴和宽声场弦垫用于远洋与冷水海域。 |
-| `music-deep.mp3` | 《灯下的深渊》 | 56.471 秒 | 68 BPM，16 小节。玻璃质地的敲击、低频脉冲与缓慢悬置的和弦用于深水海域。 |
+| `music-reef.mp3` | 《礁间晨光》 | 55.385 秒 | 104 BPM，24 小节。木琴主题与拨弦交错，低音推动浅海段落。 |
+| `music-blue.mp3` | 《蓝水航线》 | 46.829 秒 | 82 BPM，16 小节。带气声的长笛、分解电钢琴和宽声场弦垫用于远洋与冷水海域。 |
+| `music-deep.mp3` | 《深水回声》 | 56.471 秒 | 68 BPM，16 小节。玻璃质地的敲击、低频脉冲与缓慢悬置的和弦用于深水海域。 |
 | `gulp-small.wav` | 小型吞食 | 0.218 秒 | 快而轻的吸水声，带细小水泡。 |
 | `gulp-medium.wav` | 中型吞食 | 0.315 秒 | 咽喉共鸣、吸水和液体气泡。 |
 | `gulp-large.wav` | 大型吞食 | 0.443 秒 | 共鸣较低、衰减较长。 |

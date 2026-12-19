@@ -11,16 +11,16 @@ window.OceanGeometry = (() => {
       bodyReach:Math.max(...cells.map(({body:[x,y,rx,ry],w,h})=>Math.hypot(Math.abs(x-.5)+rx,(Math.abs(y-.5)+ry)*h/w)))};
   }
   const anatomy = id => profiles[id];
-  const radius = (size,player=false) => player?Math.max(7,size*.075):Math.max(2.2,size*.028);
+  const radius = (size,player=false) => player?Math.max(10.5,size*.11):Math.max(2.2,size*.028);
 
   function angle(fish) {
     const pitch = (fish.vy || 0) / Math.max(70, Math.abs(fish.vx || 0));
-    return clamp(pitch, -.30, .30) * Math.cos(motion.yaw(fish));
+    return clamp(pitch, -.30, .30) * Math.cos(motion.yaw(fish)) + (fish.roll||0);
   }
   function snapshot(fish) {
     const {id, x, y, size, dir = 1, vx = 0, vy = 0} = fish;
     return {id,x,y,size,dir,vx,vy,yaw:motion.yaw(fish),gape:fish.gape||0,
-      phase:fish.phase||0,animClock:fish.animClock||0,biteTime:fish.biteTime||0,closing:fish.closing,
+      roll:fish.roll||0,phase:fish.phase||0,animClock:fish.animClock||0,biteTime:fish.biteTime||0,closing:fish.closing,
       isPlayer:!!fish.isPlayer,puff:fish.puff||0,clam:!!fish.clam,shellOpen:fish.shellOpen||0};
   }
   function point(fish,nx,ny,mirror=motion.frame(fish).mirror){
@@ -41,7 +41,7 @@ window.OceanGeometry = (() => {
     const mix = (a, b) => a + (b - a) * t;
     return {id: end.id, dir: end.dir, x: mix(start.x, end.x), y: mix(start.y, end.y),
       yaw: mix(motion.yaw(start), motion.yaw(end)), gape: mix(start.gape||0, end.gape||0),
-      animClock:mix(start.animClock||0,end.animClock||0),phase:end.phase||0,
+      animClock:mix(start.animClock||0,end.animClock||0),roll:mix(start.roll||0,end.roll||0),phase:end.phase||0,
       biteTime:mix(start.biteTime||0,end.biteTime||0),closing:end.closing,isPlayer:!!end.isPlayer,
       puff:mix(start.puff||0,end.puff||0),clam:!!end.clam,shellOpen:mix(start.shellOpen||0,end.shellOpen||0),
       size: mix(start.size, end.size), vx: mix(start.vx, end.vx), vy: mix(start.vy, end.vy)};

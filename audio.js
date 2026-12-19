@@ -7,6 +7,23 @@ window.OceanAudio = (() => {
   };
   const clamp = value => Math.max(0, Math.min(1, Number(value)||0));
   function trackForMap(map) { return map>=6?'deep':(map===3||map===5?'blue':'reef'); }
+  // The attached Xbox 360 WAV set, including unused cues for audition only.
+  const samples={
+    playerEat:'吞食小鱼',eatGulp:'吞咽大鱼',bite1:'咬合 1',bite2:'咬合 2',bite3:'咬合 3',bite4:'咬合 4',
+    playerDash:'冲刺',playerSuck:'吸食',playerGrow:'成长',playerStunned:'水母眩晕',pufferBounce:'河豚弹开',
+    starPickup:'拾取海星',oysterPearl:'砗磲珍珠',barracudaWarn:'大魣追击',schoolBonus:'鱼群奖励',
+    feedingFrenzyChime:'连吃提示',feedingFrenzy:'吞食狂潮语音',doubleFrenzy:'双倍狂潮语音',furyStart:'狂潮开始',furyEnd:'狂潮结束',
+    playerSpawn:'出生',playerDie:'损失生命',stageIntro:'进入关卡',stageClear:'关卡完成',gameOver:'游戏结束',
+    mouseDown:'点击',mouseOver:'悬停',waterLoop:'水下环声',waterAmb1:'水下环境 1',waterAmb2:'水下环境 2',
+    bubbles1:'气泡 1',bubbles2:'气泡 2',bubbleLoop:'气泡环声',wave1:'海浪 1',wave2:'海浪 2',
+    mermaid:'美人鱼',angerLureLoop:'诱饵',freeLife:'额外生命',mineExplode:'水雷',playerPoison:'中毒',
+    speedStart:'加速开始',speedEnd:'加速结束',stunBubble:'眩晕气泡'
+  };
+  const pathFor=name=>'assets/audio/classic/'+name+'.wav';
+  const levels={playerDash:.46,playerEat:.72,playerSuck:.72,playerGrow:.55,playerSpawn:.76,stageIntro:.68,
+    stageClear:.54,gameOver:.55,mouseDown:.18,mouseOver:.33,feedingFrenzy:.55,doubleFrenzy:.55,
+    feedingFrenzyChime:.36,furyStart:.3,furyEnd:.34,schoolBonus:.44,waterLoop:.28,
+    waterAmb1:.19,waterAmb2:.18,wave1:.16,wave2:.16,bubbles1:.46,bubbles2:.52};
   let database;
   function openStore() {
     if(!database) database=new Promise((resolve,reject)=>{
@@ -42,7 +59,7 @@ window.OceanAudio = (() => {
     constructor(){
       this.enabled=true;this.volume=.56;this.musicVolume=.65;this.effectsVolume=.85;this.musicEnabled=true;
       this.ctx=null;this.map=0;this.running=false;this.previewing=false;this.unlocked=false;
-      this.stock={};this.personal={};this.voices=new Map();this.playVersion=0;this.edits={music:0,gulp:0};this.status='准备就绪';
+      this.classic=true;this.lastCue=new Map();this.personal={};this.voices=new Map();this.playVersion=0;this.edits={music:0,gulp:0};this.status='准备就绪';
     }
     async restore(){
       await Promise.all(['music','gulp'].map(async slot=>{
@@ -52,7 +69,7 @@ window.OceanAudio = (() => {
     }
     setFile(slot,file){
       const prior=this.personal[slot];if(file)this.personal[slot]=file;else delete this.personal[slot];
-      if(slot==='music')this.syncMusic();else this.clearVoices();
+      if(slot==='music')this.syncMusic();else{this.clearVoices();this.syncWater();}
       if(prior)URL.revokeObjectURL(prior.url);
       this.onChange?.();
     }
@@ -65,10 +82,14 @@ window.OceanAudio = (() => {
     }
     async resetFile(slot){++this.edits[slot];this.setFile(slot,null);try{await stored(slot,'delete');return true;}catch{return false;}}
     configure(settings){
+      const classic=settings.classicEffects!==false;
+      if(classic!==this.classic)this.clearVoices();
+      this.classic=classic;
       this.enabled=!!settings.sound;this.volume=clamp(settings.volume);this.musicEnabled=settings.musicEnabled!==false;
       this.musicVolume=clamp(settings.musicVolume??.65);this.effectsVolume=clamp(settings.effectsVolume??.85);
       if(!this.enabled)this.clearVoices();
-      else for(const pool of this.voices.values())for(const voice of pool)voice.volume=this.volume*this.effectsVolume;
+      else for(const pool of this.voices.values())for(const voice of pool)voice.volume=this.volume*this.effectsVolume*(voice.mix??1);
+      this.syncWater();
       this.syncMusic();
     }
     unlock(){
@@ -77,9 +98,40 @@ window.OceanAudio = (() => {
       if(this.ctx?.state==='suspended')this.ctx.resume().catch(()=>{});
       if(this.running||this.previewing)this.syncMusic();
     }
-    scene(map, running){this.map=map;this.running=running;this.previewing=false;this.syncMusic();}
+    scene(map,running){
+      this.map=map;this.running=running;this.previewing=false;
+      this.stopEffects();this.syncWater();this.syncMusic();
+      if(running&&this.enabled&&this.classic&&this.unlocked&&this.effectsVolume&&this.volume){
+        // Keep the first bite and controls responsive on a cold network cache.
+        for(const name of ['playerEat','playerDash','playerSuck','starPickup']){
+          const src=pathFor(name);
+          if(!this.voices.has(src)){
+            const voice=new Audio(src);voice.preload='auto';this.voices.set(src,[voice]);
+          }
+        }
+      }
+    }
+    syncWater(){
+      if(this.enabled&&this.classic&&this.running&&this.unlocked&&this.effectsVolume>0&&this.volume>0){
+        if(!this.water||this.water.paused)this.water=this.playFile(pathFor('waterLoop'),levels.waterLoop,1,1,true);
+      }else if(this.water){this.water.pause();this.water=null;}
+    }
+    stopEffects(){
+      for(const pool of this.voices.values())for(const voice of pool)voice.pause();
+      this.water=null;this.stopSample();this.lastCue.clear();
+    }
+    stopSample(){
+      if(this.sample){this.sample.pause();this.sample.onended=null;this.sample=null;this.onChange?.();}
+    }
+    listen(key){
+      this.stopSample();
+      if(!Object.hasOwn(samples,key))return;
+      const voice=this.playFile(pathFor(key),Math.min(1,(levels[key]??1)*1.3));
+      if(!voice)return;
+      this.sample=voice;voice.onended=()=>this.stopSample();this.onChange?.();
+    }
     previewMusic(map){this.map=map;this.previewing=!this.previewing;this.syncMusic();}
-    stopPreview(){if(this.previewing){this.previewing=false;this.syncMusic();}}
+    stopPreview(){this.stopSample();if(this.previewing){this.previewing=false;this.syncMusic();}}
     trackLabel(){return this.personal.music?.name||tracks[trackForMap(this.map)].name;}
     syncMusic(){
       const shouldPlay=this.enabled&&this.musicEnabled&&this.musicVolume>0&&(this.running||this.previewing)&&this.unlocked;
@@ -92,24 +144,50 @@ window.OceanAudio = (() => {
       const version=++this.playVersion;this.status='载入中';
       this.music.play().then(()=>{if(version===this.playVersion){this.status='正在播放';this.onChange?.();}}).catch(()=>{if(version===this.playVersion){this.status='未播放，点击试听';this.onChange?.();}});
     }
-    clearVoices(){for(const pool of this.voices.values())for(const voice of pool){voice.pause();voice.removeAttribute('src');voice.load();}this.voices.clear();}
-    eat(chain, size=38){
-      if(!this.enabled||!this.unlocked||this.effectsVolume<=0)return;
-      const band=size<52?'small':size<94?'medium':'large';const source=this.personal.gulp?.url||'assets/audio/gulp-'+band+'.wav';
+    clearVoices(){
+      this.stopEffects();
+      for(const pool of this.voices.values())for(const voice of pool){voice.removeAttribute('src');voice.load();}
+      this.voices.clear();
+    }
+    playFile(source,mix=1,rate=1,limit=1,loop=false){
+      if(!this.enabled||!this.unlocked||!this.effectsVolume||!this.volume)return null;
       let pool=this.voices.get(source);if(!pool){pool=[];this.voices.set(source,pool);}
       let voice=pool.find(a=>a.paused||a.ended);
-      if(!voice&&pool.length<3){voice=new Audio(source);voice.preload='auto';pool.push(voice);}
+      if(!voice&&pool.length<limit){voice=new Audio(source);voice.preload='auto';pool.push(voice);}
       if(!voice){voice=pool.shift();pool.push(voice);voice.pause();}
-      voice.volume=this.volume*this.effectsVolume;voice.playbackRate=this.personal.gulp?1:1+Math.min(chain-1,8)*.022;
-      voice.currentTime=0;voice.play().catch(()=>{});
+      voice.mix=mix;voice.volume=clamp(this.volume*this.effectsVolume*mix);
+      voice.loop=loop;voice.playbackRate=rate;voice.currentTime=0;
+      voice.play().catch(()=>{if(voice===this.sample)this.stopSample()});
+      return voice;
+    }
+    cue(key,mix=1,interval=0){
+      if(!this.classic||!this.enabled||!this.unlocked||!Object.hasOwn(samples,key))return;
+      const now=performance.now();
+      if(now-(this.lastCue.get(key)??-Infinity)<interval)return;
+      this.lastCue.set(key,now);
+      return this.playFile(pathFor(key),(levels[key]??1)*mix);
+    }
+    eat(chain,size=38){
+      if(this.personal.gulp)return this.playFile(this.personal.gulp.url,1,1,3);
+      if(this.classic){
+        const key=size<52?'playerEat':size<94?'bite'+(1+(chain-1)%4):'eatGulp';
+        return this.playFile(pathFor(key),levels[key]??.92,1,3);
+      }
+      const band=size<52?'small':size<94?'medium':'large';
+      return this.playFile('assets/audio/gulp-'+band+'.wav',1,1+Math.min(chain-1,8)*.022,3);
+    }
+    effect(key,...fallback){if(this.classic)this.cue(key);else this.tone(...fallback);}
+    frenzy(chain){
+      if(!this.classic){this.tone(850,.35,'triangle',.07,1250);return;}
+      this.cue('furyStart');this.cue(chain>=20?'doubleFrenzy':'feedingFrenzy');
     }
     tone(freq,length=.08,type='sine',gain=.10,end){
       if(!this.enabled||!this.ctx||this.effectsVolume<=0)return;
       try{const c=this.ctx,o=c.createOscillator(),a=c.createGain(),now=c.currentTime;o.type=type;o.frequency.setValueAtTime(freq,now);if(end)o.frequency.exponentialRampToValueAtTime(end,now+length);a.gain.setValueAtTime(.0001,now);a.gain.exponentialRampToValueAtTime(Math.max(.00011,gain*this.volume*this.effectsVolume),now+.012);a.gain.exponentialRampToValueAtTime(.0001,now+length+.02);o.connect(a);a.connect(c.destination);o.start(now);o.stop(now+length+.03);}catch{}
     }
-    hit(){this.tone(150,.3,'triangle',.18,50);}
-    dash(){this.tone(240,.16,'sine',.08,70);}
-    win(){[0,110,220,360].forEach((delay,i)=>setTimeout(()=>this.tone([523,659,784,1047][i],.3,'sine',.14),delay));}
+    hit(){this.effect('playerDie',150,.3,'triangle',.18,50);}
+    dash(){this.effect('playerDash',240,.16,'sine',.08,70);}
+    win(){if(this.classic){this.cue('stageClear');return;}[0,110,220,360].forEach((delay,i)=>setTimeout(()=>this.tone([523,659,784,1047][i],.3,'sine',.14),delay));}
   }
-  return {Engine,trackForMap,tracks};
+  return {Engine,trackForMap,tracks,samples};
 })();
