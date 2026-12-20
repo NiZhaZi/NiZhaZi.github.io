@@ -1,5 +1,6 @@
 /* Fish-to-fish feeding and the two interactive reef creatures. */
 window.OceanEcology=(()=>{
+  const tr=window.OceanLocale?.t||((s)=>s);
   const G=OceanGeometry,M=OceanMotion;
   const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
   const isPuffer=f=>OceanData.species[f.id]?.puffer===true;
@@ -66,7 +67,7 @@ window.OceanEcology=(()=>{
           other.knockX=nx*250;other.knockY=ny*250;other.bounceWait=.45;
           puff.knockX=-nx*45;puff.knockY=-ny*45;
           if(other===game.p){other.stun=Math.max(other.stun,.18);game.mouse=null;
-            game.float(other.x,other.y-26,'弹开','#b9ede3');game.audio.effect('pufferBounce',180,.12,'sine',.065,450);}
+            game.float(other.x,other.y-26,tr('弹开'),'#b9ede3');game.audio.effect('pufferBounce',180,.12,'sine',.065,450);}
           game.burst(other.x,other.y,'#c3eee7',4);game.bounces++;
         }
         moved.add(other);moved.add(puff);

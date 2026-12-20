@@ -1,5 +1,6 @@
 /* Rendering and collision select the same registered atlas frame. */
 window.OceanMotion = (() => {
+  const tr=window.OceanLocale?.t||((s)=>s);
   const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
   const smooth=x=>{const t=clamp(x,0,1);return t*t*(3-2*t);};
   const poses=OceanSpeciesAssets.map(art=>Object.fromEntries(
@@ -49,7 +50,7 @@ window.OceanMotion = (() => {
     e.gape=previous+(goal-previous)*(1-Math.exp(-dt*(anticipate?20:13)));
   }
   function actionName(id){
-    return ({jelly:'伞体搏动',shell:'贝壳开合',star:'腕部伸展',soft:'伸展',crustacean:'附肢活动',ray:'胸鳍起伏',cephalopod:'腕足收展'})[OceanSpeciesAssets[id].motion]||'张嘴 / 合嘴';
+    return ({jelly:tr('伞体搏动'),shell:tr('贝壳开合'),star:tr('腕部伸展'),soft:tr('伸展'),crustacean:tr('附肢活动'),ray:tr('胸鳍起伏'),cephalopod:tr('腕足收展')})[OceanSpeciesAssets[id].motion]||tr('张嘴 / 合嘴');
   }
   function previewIndex(action,time,count){
     if(action==='turn'||action==='puff'||action==='clam'){

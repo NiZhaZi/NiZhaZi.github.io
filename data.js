@@ -187,7 +187,49 @@ window.OceanData = (() => {
     s.maps=maps.filter(m=>pools.some(pool=>m[pool].includes(s.id))).map(m=>m.id);
     s.regions=communities.flat().filter(z=>pools.some(pool=>z[pool].includes(s.id))).map(z=>z.region);
   }
+  // Mature body spans in game units. Compress the ocean's range of lengths so
+  // a krill is still legible and a whale doesn't obscure the entire playfield.
+  // Rows follow the stable guide IDs, ten at a time. Adult and juvenile cohorts
+  // share this profile even when an animal occurs in more than one habitat.
+  const adultSpan=[
+    32,40,47,30,46,41,43,76,71,111,       // 00–09
+    78,109,66,119,135,140,96,183,146,187,
+    157,110,87,136,188,229,264,415,311,137,
+    208,296,485,53,63,64,92,69,79,161,
+    31,53,42,91,56,26,71,58,98,36,
+    119,65,156,54,208,235,219,232,354,55,
+    82,92,29,30,51,172,40,67,291,74,
+    30,46,71,58,25,156,88,49,49,166,
+    149,73,68,34,214,155,183,276,184,24,
+    136,92,90,78,157,53,28,26,42,57,
+    39,42,98,112,50,45,63,120,54,50,
+    35,92,48,49,78,214,26,164,29,82
+  ];
+  for(const s of species){
+    s.span=adultSpan[s.id];
+    const cohorts=['small','medium','large','predators'].filter(k=>maps.some(m=>m[k].includes(s.id)));
+    s.cohorts=cohorts;
+  }
+  function bodySpan(id,kind,variation=.5){
+    const s=species[id],n=s.span,v=(variation-.5)*2;
+    const juvenile=s.cohorts.indexOf(kind)>=0&&s.cohorts.indexOf(kind)<s.cohorts.length-1;
+    const scaled=(age,scatter,lo,hi)=>Math.max(lo,Math.min(hi,n*age*(1+v*scatter)));
+    if(kind==='small')return scaled(juvenile?.68:1,.09,23,50);
+    if(kind==='medium')return scaled(juvenile?.69:1,.08,44,92);
+    if(kind==='large')return scaled(juvenile?.69:1,.07,60,159);
+    if(kind==='predator')return scaled(1,.06,158,310);
+    if(kind==='hazard')return scaled(1,.14,42,65);
+    return scaled(1,.06,32,510);
+  }
+  // The hero needs a guaranteed growth curve in every sea, even when the
+  // selected species normally belongs to a different part of the food web.
+  function heroSpan(id,fraction){
+    const n=species[id].span;
+    const adult=Math.min(232,Math.max(158,176+(.30*(n-92))));
+    const start=Math.min(73,Math.max(61,64+.05*(n-92)));
+    return start+(adult-start)*Math.pow(Math.max(0,Math.min(1,fraction)),.78);
+  }
   const levels=maps.flatMap(m=>m.stages.map((title,n)=>({id:m.id*6+n,map:m.id,local:n,title,goal:64+n*9+m.id*4,time:190-n*6,density:30+n*2,threats:1+Math.floor(n/3),subtitle:n===5?'海域终章':n<2?'适应海域':n<4?'成长挑战':'生存进阶'})));
   const roleNames={bonus:'下落奖励',school:'群游鱼类',reef:'礁区鱼类',hunter:'捕食鱼类',apex:'大型追逐者',neutral:'环境生物',hazard:'接触眩晕',bottom:'近底生物',squid:'敏捷游泳者',deep:'深水猎手'};
-  return {species,maps,levels,roleNames,classicPlayers,forLevel,atZone};
+  return {species,maps,levels,roleNames,classicPlayers,forLevel,atZone,bodySpan,heroSpan};
 })();

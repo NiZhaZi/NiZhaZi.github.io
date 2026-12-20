@@ -1,5 +1,19 @@
 # Ocean Feast 音频
 
+## 背景音乐包
+
+运行 `python scripts/import-music.py "background music.zip"` 可核验并导入五首 MP3。游戏保留原始音频字节，播放时对每首曲目单独调节音量。
+
+| 文件 | 使用场景 |
+| --- | --- |
+| `soundtrack/01.mp3` | 菜单与图鉴 |
+| `soundtrack/02.mp3` | 珊瑚浅海、海带森林 |
+| `soundtrack/03.mp3` | 红树林河口、蔚蓝远洋 |
+| `soundtrack/04.mp3` | 沉船遗迹、极地冰海 |
+| `soundtrack/05.mp3` | 暮光水域、深渊热泉 |
+
+01 的原文件名标注为 Menu Track，其余按编号为本作分组。通关时停止循环配乐，鱼群离屏后用下方音效包的 `stageClear.wav` 演奏 3.99 秒通关曲。播放受限时有结算超时保护。
+
 ## 导入的游戏音效
 
 用户提供的 Xbox 360 音效包中有 43 段单声道 16 位 PCM WAV，保存在 `assets/audio/classic/`。文件名和原始音频字节均保留。音效包没有完整关卡配乐。运行 `python scripts/import-sfx.py "音效包路径.zip"` 可重新导入。

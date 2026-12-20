@@ -16,10 +16,13 @@
 
 ## 从原画重建
 
-编号 096 至 119 的原画在 `fauna-g.png` 和 `fauna-h.png`，裁切、位置和躯干数据在对应的 `-meta.json` 中。长鳍真鲨按吻端下方的位置开口，热泉盲虾使用附肢动作。蓝指海星的下落路径与摇摆角由游戏引擎控制。
+图鉴第 97 至 120 号对应素材编号 096 至 119。22 种鱼使用自然闭口原画，其中 12 种取自新绘的 `rest-g.png` 和 `rest-h.png`，10 种取自 `fauna-g.png` 和 `fauna-h.png`。对应的 `-meta.json` 保存裁切框和躯干位置。`jaws/feeding.cjs` 为每个物种分别标定眼眶、颌关节、上下唇、嘴缝弯曲与伸展角度。摄食判定点位于两唇尖端的中间，随开合移动。
+
+编号 115 长鳍真鲨使用 `whitetip-poses.png` 三幅独立姿态，按眼位对齐，只在吻部下方切换口型。编号 118 热泉盲虾沿用 `fauna-h-open.png` 中的原画与独立的口器和附肢运动。蓝指海星的下落路径与摇摆角由游戏引擎控制。
 
 1. 在项目根目录运行 `node scripts/build-species-assets.cjs`。需要 Node.js 和 `pngjs`。该步骤从原画和逐物种下颌定位生成 `art-source/pose-work/catalog.json` 及其三种侧面姿态。
 2. 运行 `python3 scripts/build-action-sheets.py`。需要 Pillow（支持 WebP）、NumPy、SciPy 和 DejaVu Sans 字体。可用 `--ids 56` 在已有完整成品上只替换大青鲨。发布目录中的 JSON 与浏览器清单由同一次构建产生。
+3. 运行 `python3 tests/jaw-profiles.py` 验证这 22 种鱼的实际口部轮廓、开合顺序和摄食坐标。
 
 `art-source/painted-*/` 提供独立绘制的动作关键帧。每组包含三个动作、每个动作五张已对齐的 PNG 以及记录实际口部和躯干位置的 `metadata.json`。生成图集时，摄食和转身逐帧采用这些原画。游动采用这五张完整原画，通过关键帧停留安排到十四个时序格中，循环依次为 0、0、1、1、1、2、2、3、3、3、4、4、4、0。每格使用对应原画的口部和躯干定位。该序列保留五种原画轮廓和透明空隙，十四格中含有重复的停留帧。
 

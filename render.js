@@ -1,5 +1,6 @@
 /* Standalone species textures and live animal poses; all assets are local. */
 window.OceanRender = (() => {
+  const tr=window.OceanLocale?.t||((s)=>s);
   const TAU=Math.PI*2;
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   class Renderer {
@@ -12,11 +13,11 @@ window.OceanRender = (() => {
     readImage(src){
       return new Promise((resolve,reject)=>{
         const image=new Image();image.onload=()=>resolve(image);
-        image.onerror=()=>reject(new Error('素材加载失败：'+src));image.src=src;
+        image.onerror=()=>reject(new Error(tr('素材加载失败：')+src));image.src=src;
       });
     }
     async load(progress){
-      if(OceanSpeciesAssets.length!==OceanData.species.length)throw new Error('生物清单不完整');
+      if(OceanSpeciesAssets.length!==OceanData.species.length)throw new Error(tr('生物清单不完整'));
       this.sheets=new Map();this.sheetQueue=[];this.pending=0;this.mapSheets=new Set();
       const jobs=['biomes-a.png','biomes-b.png'].map(file=>async()=>{this.images[file]=await this.readImage('assets/'+file)});
       for(const entry of OceanSpeciesAssets)jobs.push(async()=>{this.sprites[entry.id]=await this.readImage(entry.poster)});
@@ -91,6 +92,25 @@ window.OceanRender = (() => {
     }
     preview(canvas,id,action,index){
       const c=canvas.getContext('2d'),entry=OceanSpeciesAssets[id];c.clearRect(0,0,canvas.width,canvas.height);
+      if(action==='jaws'){
+        const sheet=this.requestSheet(id,true).image;
+        if(!sheet)return;
+        const cells=entry.rows.eat.slice(0,3),labels=[tr('静息'),tr('半张'),tr('张开')];
+        // Use the real three game frames at one magnification. Lock the camera
+        // to the resting head so the protrusion of the lips is easy to see.
+        const first=cells[0],slot=canvas.width/3,extent=slot-12;
+        const side=Math.min(first.w*.286,first.h);
+        const sx=clamp(first.w*first.mouth[0]-.29*side,0,first.w-side);
+        const sy=clamp(first.h*first.mouth[1]-.57*side,0,first.h-side);
+        c.save();c.textAlign='center';c.font='500 23px sans-serif';
+        for(const [i,cell] of cells.entries()){
+          const x=slot*i+6;
+          c.fillStyle='#061d27';c.fillRect(x,14,extent,extent);
+          c.drawImage(sheet,cell.x+sx,cell.y+sy,side,side,x,14,extent,extent);
+          c.fillStyle='#c9e6d9';c.fillText(labels[i],x+extent/2,293);
+        }
+        c.restore();return;
+      }
       const aspect=Math.max(...entry.rows[action].map(cell=>cell.h/cell.w));
       this.fish(c,{id,displayAction:action,displayIndex:index,dir:-1,vx:0,vy:0,
         size:Math.min(canvas.width*.94,canvas.height*.95/aspect),
@@ -108,7 +128,7 @@ window.OceanRender = (() => {
     start(){this.ctx.setTransform(this.dpr*this.scale,0,0,this.dpr*this.scale,0,0);}
     ambient(map,t,home=true,zone=0){
       this.start();this.background(map,t);if(!this.ready)return;const c=this.ctx,w=this.W,h=this.H,m=OceanData.atZone(map,zone);
-      for(let i=0;i<11;i++){const id=[...m.small,...m.medium][i%([...m.small,...m.medium].length)],speed=17+i*2,x=((i*.16*w+t*speed)%(w+200))-100,y=h*(.22+(i%4)*.11)+Math.sin(t*.4+i)*12;this.fish(c,{animClock:this.reduced?0:t,id,x,y,size:31+(i%4)*12,dir:i%3?1:-1,alpha:.18+(i%3)*.1,phase:i},t);}
+      for(let i=0;i<11;i++){const id=[...m.small,...m.medium][i%([...m.small,...m.medium].length)],speed=17+i*2,x=((i*.16*w+t*speed)%(w+200))-100,y=h*(.22+(i%4)*.11)+Math.sin(t*.4+i)*12;this.fish(c,{animClock:this.reduced?0:t,id,x,y,size:OceanData.bodySpan(id,m.small.includes(id)?'small':'medium',(i%5)/4),dir:i%3?1:-1,alpha:.18+(i%3)*.1,phase:i},t);}
       if(home){const narrow=this.width<700;const hero=m.player;
         this.fish(c,{animClock:this.reduced?0:t,id:m.ambient[0]??m.predators[0],x:w*.79+Math.sin(t*.07)*28,y:h*.24,size:narrow?210:300,dir:-1,alpha:.25,phase:3},t);
         this.fish(c,{animClock:this.reduced?0:t,id:hero,x:w*(narrow?.83:.73)+Math.sin(t*.24)*22,y:h*(narrow?.32:.43)+Math.sin(t*.45)*13,size:narrow?310:390,dir:-1,alpha:narrow?.62:1},t);
@@ -160,21 +180,55 @@ window.OceanRender = (() => {
         const a=(this.reduced?0:t*5)+i*TAU/3,dx=Math.cos(a)*24,dy=Math.sin(a)*6;
         c.fillStyle='#ffe394';c.strokeText('★',dx,dy);c.fillText('★',dx,dy);
       }
-      const label='眩晕 '+(Math.ceil(p.dizzy*10)/10).toFixed(1)+' 秒';
+      const label=tr('眩晕 ')+(Math.ceil(p.dizzy*10)/10).toFixed(1)+tr(' 秒');
       c.font='600 14px sans-serif';c.fillStyle='#f4e7ff';c.strokeText(label,0,-23);c.fillText(label,0,-23);
+      c.restore();
+    }
+    arrival(g){
+      if(this.reduced)return;
+      const c=this.ctx,p=g.p,u=g.introTime/g.entryDuration;
+      c.save();c.translate(p.x,0);c.lineWidth=1.6;
+      // The leading ring stays at the waterline. Bubbles lag behind the dive.
+      for(let j=0;j<3;j++){
+        c.globalAlpha=Math.max(0,1-1.6*u-j*.14);
+        c.strokeStyle='#eeffff';c.beginPath();c.ellipse(0,3+j*3,14+u*172+j*12,6+u*16,0,0,TAU);c.stroke();
+      }
+      for(let i=0;i<32;i++){
+        const f=(i*.618034)%1,y=p.y*f-9-u*u*105;
+        if(y<0)continue;
+        const x=Math.sin(49*i+u*2.7)*(9+(1-f)*32+u*21),r=1.3+(i*3.47)%4;
+        c.globalAlpha=.73*(1-u*u);c.strokeStyle='#ceffff';c.fillStyle='#ddffff55';
+        c.beginPath();c.arc(x,y,r,0,TAU);c.fill();c.stroke();
+      }
+      c.restore();
+    }
+    celebration(g){
+      const c=this.ctx,age=g.clearTime-g.exitDuration,r=Math.max(125,g.p.size*1.12);
+      c.save();c.translate(g.p.x,g.p.y);
+      const glow=c.createRadialGradient(0,0,0,0,0,r*1.7);
+      glow.addColorStop(0,'#fff6b675');glow.addColorStop(1,'#c7ffe300');
+      c.fillStyle=glow;c.globalAlpha=Math.min(1,age*3);c.fillRect(-2*r,-2*r,4*r,4*r);
+      if(!this.reduced)for(let i=0;i<50;i++){
+        const v=(i*.618+age*.39)%1,ang=i*2.4+.22*age,len=r*(.55+1.5*v);
+        const x=len*Math.cos(ang),y=len*Math.sin(ang)*.69,radius=1+(i%5);
+        c.globalAlpha=Math.sin(v*Math.PI)**2;c.fillStyle=i%2?'#ffebae':'#f6fff6';
+        c.beginPath();c.moveTo(x,y-radius*1.6);c.lineTo(x+radius*.55,y);
+        c.lineTo(x,y+radius*1.6);c.lineTo(x-radius*.55,y);c.closePath();c.fill();
+      }
       c.restore();
     }
     game(g,t){
       this.start();const c=this.ctx;this.background(g.map.id,t);
+      const playing=g.phase==='playing',labels=playing&&this.labels;
       if(g.shake>0)c.translate((Math.random()-.5)*g.shake*10,(Math.random()-.5)*g.shake*10);
       for(const f of g.ambient)this.fish(c,f,t);
       for(const clam of g.clams){
         c.save();c.fillStyle='#092e4270';c.beginPath();c.ellipse(clam.x,clam.y+clam.size*.39,clam.size*.42,8,0,0,TAU);c.fill();c.restore();
         this.fish(c,clam,t);
-        const warning=clam.clamState==='warning'||clam.clamState==='closing';
+        const warning=playing&&(clam.clamState==='warning'||clam.clamState==='closing');
         if(warning){c.save();c.strokeStyle='#ffbe88';c.globalAlpha=.5+.4*Math.sin(t*19)**2;c.lineWidth=2;c.beginPath();c.ellipse(clam.x,clam.y+clam.size*.04,clam.size*.39,clam.size*.20,0,0,TAU);c.stroke();c.restore();}
-        if(this.labels){
-          const label=warning?(g.free?'砗磲即将闭合':'即将闭合 · 快离开'):clam.clamState==='open'?'开口 · 用嘴拾取珍珠':'砗磲 · 固定在礁底';
+        if(labels){
+          const label=warning?(g.free?tr('砗磲即将闭合'):tr('即将闭合 · 快离开')):clam.clamState==='open'?tr('开口 · 用嘴拾取珍珠'):tr('砗磲 · 固定在礁底');
           const y=clam.y-clam.size*.47-12;
           c.save();c.font='600 '+(13/this.scale)+'px sans-serif';c.textAlign='center';
           c.lineJoin='round';c.strokeStyle='#09273cdc';c.lineWidth=3/this.scale;c.strokeText(label,clam.x,y);
@@ -183,8 +237,8 @@ window.OceanRender = (() => {
       }
       for(const f of g.fish){
         this.fish(c,f,t);const dist=Math.hypot(f.x-g.p.x,f.y-g.p.y),edible=g.canEat(f),danger=g.isDanger(f),sp=this.sprites[f.id],fh=f.size*(sp?sp.height/sp.width:.4);
-        if(dist<220&&this.labels){if(edible||danger){c.fillStyle=edible?'#c6ebc5':f.kind==='hazard'?'#d9bfff':'#f4ba99';c.globalAlpha=.85;c.beginPath();c.arc(f.x,f.y-fh*.55-9,2.3,0,TAU);c.fill();c.globalAlpha=1;}if(danger&&f.chasing){c.font='bold 16px sans-serif';c.textAlign='center';c.fillStyle='#ffe1b8';c.fillText('!',f.x,f.y-fh*.55-18);}}
-        if(OceanEcology.puffed(f)&&this.labels&&dist<300){c.font='12px sans-serif';c.textAlign='center';c.fillStyle='#d5eee6';c.fillText('膨胀 · 会弹开',f.x,f.y-f.size*.52-10);}
+        if(dist<220&&labels){if(edible||danger){c.fillStyle=edible?'#c6ebc5':f.kind==='hazard'?'#d9bfff':'#f4ba99';c.globalAlpha=.85;c.beginPath();c.arc(f.x,f.y-fh*.55-9,2.3,0,TAU);c.fill();c.globalAlpha=1;}if(danger&&f.chasing){c.font='bold 16px sans-serif';c.textAlign='center';c.fillStyle='#ffe1b8';c.fillText('!',f.x,f.y-fh*.55-18);}}
+        if(OceanEcology.puffed(f)&&labels&&dist<300){c.font='12px sans-serif';c.textAlign='center';c.fillStyle='#d5eee6';c.fillText(tr('膨胀 · 会弹开'),f.x,f.y-f.size*.52-10);}
       }
       const mouth=OceanGeometry.mouth(g.p);
       if(g.suction>0)this.drawSuction(mouth,g.suctionRadius,t);
@@ -197,9 +251,11 @@ window.OceanRender = (() => {
         c.fillStyle=shine;c.strokeStyle=black?'#c4abe8':'#f2f6dcaa';c.lineWidth=1.4;c.beginPath();c.arc(p.x,p.y,radius,0,TAU);c.fill();c.stroke();
         c.globalAlpha=.22;c.beginPath();c.arc(p.x,p.y,radius+7+Math.sin(t*3),0,TAU);c.stroke();c.restore();
       }
-      this.fish(c,g.p,t,true);
+      if(g.phase==='entering')this.arrival(g);
+      if(g.phase==='clearing'&&g.fanfareStarted)this.celebration(g);
+      this.fish(c,playing?g.p:{...g.p,invincible:0},t,playing);
       if(g.p.biteFlash>0){c.save();c.globalAlpha=g.p.biteFlash/.19;c.strokeStyle='#efffd3';c.lineWidth=1.6;c.beginPath();c.arc(mouth.x,mouth.y,mouth.r+4+(1-g.p.biteFlash/.19)*7,0,TAU);c.stroke();c.restore();}
-      if(g.elapsed<9&&!g.p.dizzy){c.fillStyle='#e2f4db';c.font='12px sans-serif';c.textAlign='center';c.fillText('你',g.p.x,g.p.y-g.p.size*.35-19);}
+      if(playing&&g.elapsed<9&&!g.p.dizzy){c.fillStyle='#e2f4db';c.font='12px sans-serif';c.textAlign='center';c.fillText(tr('你'),g.p.x,g.p.y-g.p.size*.35-19);}
       if(g.map.dark){const grad=c.createRadialGradient(g.p.x,g.p.y,100,g.p.x,g.p.y,Math.max(this.W,this.H)*.7);grad.addColorStop(0,'#01081700');grad.addColorStop(1,`rgba(1,5,18,${g.map.dark})`);c.fillStyle=grad;c.fillRect(0,0,this.W,this.H);}
       for(const p of g.particles){c.globalAlpha=Math.min(1,p.life/p.max);c.fillStyle=p.color;if(p.text){c.font=`${p.big?'600 23':'15'}px sans-serif`;c.textAlign='center';c.fillText(p.text,p.x,p.y);}else{c.beginPath();c.arc(p.x,p.y,p.r,0,TAU);c.fill();}}c.globalAlpha=1;
       if(g.p.frenzy>0){const grad=c.createLinearGradient(0,0,0,this.H);grad.addColorStop(0,'#f9d68414');grad.addColorStop(.5,'#f9d68400');grad.addColorStop(1,'#f9d68414');c.fillStyle=grad;c.fillRect(0,0,this.W,this.H);}

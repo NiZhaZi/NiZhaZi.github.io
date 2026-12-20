@@ -1,8 +1,9 @@
 /* Deterministic rules separated from presentation for simulation checks. */
 window.OceanEngine = (() => {
+  const tr=window.OceanLocale?.t||((s)=>s);
   const {clamp}=OceanRender,G=OceanGeometry,E=OceanEcology;
   const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[(Math.random()*a.length)|0];
-  const sizeAt=fraction=>64+112*Math.pow(clamp(fraction,0,1),.78);
+  const sizeAt=OceanData.heroSpan;
   const stingDuration=1.5;
   class Game {
     constructor(renderer,audio,events={}){this.r=renderer;this.audio=audio;this.events=events;this.state='idle';this.keys=new Set();this.mouse=null;this.touch=false;this.fish=[];this.ambient=[];this.particles=[];this.pickups=[];}
@@ -10,25 +11,22 @@ window.OceanEngine = (() => {
       this.level=OceanData.levels[clamp(levelId|0,0,OceanData.levels.length-1)];this.map=OceanData.forLevel(this.level);this.mode=mode;this.state='playing';this.elapsed=0;this.remaining=this.free?Infinity:this.level.time;this.score=0;this.eaten=0;this.chain=0;this.maxChain=0;this.chainTime=0;this.hits=0;this.shake=0;this.suction=0;this.suckCooldown=0;this.spawnClock=0;this.pickupClock=7;this.fish=[];this.ambient=[];this.particles=[];this.pickups=[];this.mouse=null;this.keys.clear();this.seen=new Set();this.runSaved=false;
       this.stars=[];this.starClock=2.4;this.starsCaught=0;this.ambienceClock=6;this.ambienceIndex=0;
       this.npcEaten=0;this.clamEaten=0;this.bounces=0;
-      const b=this.bounds(),chosen=OceanData.classicPlayers.includes(playerId)?playerId:this.map.player;this.p={id:chosen,isPlayer:true,x:this.r.W*.38,y:(b.top+b.bottom)/2,size:sizeAt(this.free?1:0),xp:this.free?this.level.goal:0,dir:1,vx:0,vy:0,energy:100,dash:0,dashCooldown:0,lives:this.free?Infinity:3,invincible:this.free?0:3,frenzy:0,stun:0,dizzy:0,stingGrace:0,phase:0,biteFlash:0};
-      for(let i=0;i<this.level.density;i++)this.spawnFish(true,i<this.level.threats?'predator':undefined);
-      for(const id of [38,43])if([...this.map.medium,...this.map.large].includes(id)&&!this.fish.some(f=>f.id===id))this.spawnFish(true,'medium',id);
+      const b=this.bounds(),chosen=OceanData.classicPlayers.includes(playerId)?playerId:this.map.player;this.p={id:chosen,isPlayer:true,x:this.r.W*.38,y:(b.top+b.bottom)/2,size:sizeAt(chosen,this.free?1:0),xp:this.free?this.level.goal:0,dir:1,vx:0,vy:0,energy:100,dash:0,dashCooldown:0,lives:this.free?Infinity:3,invincible:this.free?0:3,frenzy:0,stun:0,dizzy:0,stingGrace:0,phase:0,biteFlash:0};
+      for(let i=0;i<this.level.density;i++)this.spawnFish(true,i<this.level.threats?'predator':i<this.level.threats+12?'small':undefined);
+      for(const id of [38,43])if([...this.map.medium,...this.map.large].includes(id)&&!this.fish.some(f=>f.id===id))this.spawnFish(true,this.map.medium.includes(id)?'medium':'large',id);
       for(let i=0;i<2;i++)this.spawnAmbient(true);
-      this.clams=E.makeClams(this);
-      this.audio.scene(this.map.id,true);this.audio.cue(this.free?'playerSpawn':'stageIntro');this.events.onStart?.(this);this.encounter(chosen);this.events.onToast?.(OceanData.species[chosen].name,this.free?this.map.region+' · 最大形态 · 不限时':'第 '+(this.level.id+1)+' 关 · '+this.map.region);
+      this.clams=E.makeClams(this);this.beginEntry();
+      this.audio.scene(this.map.id,true);this.audio.cue(this.free?'playerSpawn':'stageIntro');this.events.onStart?.(this);this.encounter(chosen);this.events.onToast?.(OceanData.species[chosen].name,this.free?this.map.region+tr(' · 最大形态 · 不限时'):tr('第 ')+(this.level.id+1)+tr(' 关 · ')+this.map.region);
     }
     get free(){return this.mode==='explore'}
-    get vulnerable(){return !this.free&&this.p.invincible<=0}
+    get vulnerable(){return this.state==='playing'&&!this.free&&this.p.invincible<=0}
     bounds(){const s=this.r.scale||1;return {left:28,right:this.r.W-28,top:90/s,bottom:this.r.H-(this.r.width<700?182:136)/s};}
     spawnFish(initial=false,force,requestedId){
       const m=this.map,b=this.bounds(),roll=Math.random(),kind=force||(roll<.58?'small':roll<.83?'medium':roll<.97?'large':'hazard');
-      let ids,size,category=kind;
-      if(kind==='small'){ids=m.small;size=rnd(29,45)}
-      else if(kind==='medium'){ids=m.medium;size=rnd(60,78)}
-      else if(kind==='large'){ids=m.large;size=rnd(100,133)}
-      else if(kind==='predator'){ids=m.predators;size=rnd(185,248)}
-      else{ids=m.hazards;if(!ids.length){ids=m.small;category='small';size=rnd(29,43)}else size=rnd(48,72)}
-      const id=requestedId??pick(ids),species=OceanData.species[id];if(species.role==='hazard')category='hazard';
+      const pool=kind==='predator'?'predators':kind==='hazard'?'hazards':kind;
+      const ids=m[pool]?.length?m[pool]:m.small,id=requestedId??pick(ids),species=OceanData.species[id];
+      const category=species.role==='hazard'?'hazard':kind==='hazard'?'small':kind;
+      const size=OceanData.bodySpan(id,category,Math.random());
       const dir=Math.random()<.5?1:-1,speed=category==='predator'?rnd(64,88):category==='hazard'?rnd(10,24):species.benthic?rnd(12,30):rnd(34,75),p=this.p;
       let x=initial?rnd(0,this.r.W):(dir>0?-size:this.r.W+size),y=rnd(b.top+30,Math.max(b.top+70,b.bottom-20));
       if(initial&&Math.hypot(x-p.x,y-p.y)<(category==='predator'?360:130))x=x<this.r.W/2?this.r.W*.88:this.r.W*.12;
@@ -40,7 +38,7 @@ window.OceanEngine = (() => {
       }
       this.fish.push(f);return f;
     }
-    spawnAmbient(initial=false){const ids=this.map.ambient.filter(id=>id!==52);if(!ids.length)return;const dir=Math.random()<.5?1:-1,id=pick(ids),s=OceanData.species[id],large=[27,28,32,58].includes(id),bottom=s.benthic;this.ambient.push({id,size:bottom?rnd(65,105):large?rnd(310,450):rnd(140,220),x:initial?rnd(0,this.r.W):(dir>0?-450:this.r.W+450),y:bottom?this.bounds().bottom+25:rnd(this.r.H*.19,this.r.H*.65),dir,vx:dir*(bottom?rnd(2,5):rnd(24,40)),alpha:bottom?.75:.45,phase:rnd(0,6)});}
+    spawnAmbient(initial=false){const ids=this.map.ambient.filter(id=>id!==52);if(!ids.length)return;const dir=Math.random()<.5?1:-1,id=pick(ids),s=OceanData.species[id],size=OceanData.bodySpan(id,'ambient',Math.random()),bottom=s.benthic;this.ambient.push({id,size,x:initial?rnd(0,this.r.W):(dir>0?-size:this.r.W+size),y:bottom?this.bounds().bottom+25:rnd(this.r.H*.19,this.r.H*.65),dir,vx:dir*(bottom?rnd(2,5):rnd(24,40)),alpha:bottom?.75:.45,phase:rnd(0,6)});}
     canEat(f){return !E.puffed(f)&&f.kind!=='hazard'&&f.id!==53&&OceanData.species[f.id]?.role!=='neutral'&&f.size<=this.p.size*.88;}
     isDanger(f){return !E.puffed(f)&&OceanData.species[f.id]?.role!=='neutral'&&(f.kind==='hazard'||(!this.free&&f.size>this.p.size*1.20));}
     dash(aim){
@@ -108,7 +106,7 @@ window.OceanEngine = (() => {
         if(this.p.dizzy>0||!G.bite(this.p,pBefore,star,before))continue;
         this.stars.splice(i,1);this.starsCaught++;this.score+=500;
         this.encounter(53);OceanMotion.bitePose(this.p);this.p.biteFlash=.19;
-        this.float(star.x,star.y-24,'海星 +500','#ffe49a',true);
+        this.float(star.x,star.y-24,tr('海星 +500'),'#ffe49a',true);
         this.burst(star.x,star.y,'#ffe9a7',14);this.audio.effect('starPickup',880,.18,'sine',.10,1760);
       }
     }
@@ -125,28 +123,130 @@ window.OceanEngine = (() => {
         this.audio.effect('playerStunned',480,.28,'sine',.09,160);
       }
     }
-    pause(){if(this.state==='playing'){this.state='paused';this.audio.scene(this.map.id,false);this.keys.clear();this.mouse=null;this.events.onPause?.()}}
-    resume(){if(this.state==='paused'){this.state='playing';this.audio.scene(this.map.id,true);this.mouse=null;this.keys.clear()}}
+    get active(){return ['entering','playing','clearing'].includes(this.state)}
+    get phase(){return this.state==='paused'?this.resumeState:this.state}
+    get sceneTime(){return this.elapsed+this.introTime+this.clearTime}
+    beginEntry(){
+      this.introTime=0;this.clearTime=0;this.winVoice=null;this.result=null;
+      this.exitDuration=this.r.reduced?.6:1.28;
+      this.entryDuration=this.r.reduced?.62:1.18;
+      if(this.free)return;
+      this.state='entering';this.p.y=-this.p.size*.7;
+      this.p.roll=this.r.reduced?0:1.10;
+    }
+    updateEntry(dt){
+      this.introTime=Math.min(this.entryDuration,this.introTime+dt);
+      const b=this.bounds(),p=this.p,t=this.introTime/this.entryDuration;
+      const bottom=(b.top+b.bottom)/2,depth=bottom+.7*p.size;
+      // A quick plunge, then the fish levels off as buoyancy arrests the dive.
+      const u=1-(1-t)**2.4;
+      p.y=bottom-depth*(1-u)+(this.r.reduced?0:Math.sin(t*Math.PI)*t*54);
+      p.roll=this.r.reduced?0:1.10*(1-t*t*(3-2*t));
+      OceanMotion.jaw(p,dt,false,this.sceneTime);
+      for(const f of [...this.fish,...this.ambient]){
+        f.x+=f.vx*dt*.55;OceanMotion.jaw(f,dt,false,this.sceneTime);
+      }
+      if(t>=1){
+        this.state='playing';p.y=bottom;p.roll=0;
+        this.mouse=null;this.keys.clear();this.events.onLanded?.();
+      }
+    }
+    pause(){
+      if(!this.active)return;
+      this.resumeState=this.state;this.state='paused';
+      if(this.resumeState==='clearing')this.winVoice?.pause();
+      else this.audio.scene(this.map.id,false);
+      this.keys.clear();this.mouse=null;this.events.onPause?.();
+    }
+    resume(){
+      if(this.state!=='paused')return;
+      this.state=this.resumeState;this.mouse=null;this.keys.clear();
+      if(this.state!=='clearing')this.audio.scene(this.map.id,true);
+      else if(this.winVoice&&!this.winVoice.ended&&this.audio.enabled)this.winVoice.play().catch(()=>{this.winVoice=null});
+    }
     burst(x,y,color,n=9){for(let i=0;i<n;i++){if(this.particles.length>160)break;const life=rnd(.35,.8);this.particles.push({x,y,vx:rnd(-60,60),vy:rnd(-60,60),r:rnd(1,3.5),life,max:life,color})}}
     float(x,y,text,color='#e7f4d0',big=false){this.particles.push({x,y,vx:0,vy:-28,r:0,life:1,max:1,color,text,big})}
     encounter(id){if(this.seen.has(id))return;this.seen.add(id);this.events.onEncounter?.(id)}
     eat(index){
-      const f=this.fish[index],p=this.p;if(!f||p.dizzy>0||!this.canEat(f))return false;
+      const f=this.fish[index],p=this.p;if(this.state!=='playing'||!f||p.dizzy>0||!this.canEat(f))return false;
       this.fish.splice(index,1);this.eaten++;this.chain=this.chainTime>0?this.chain+1:1;this.chainTime=2.8;this.maxChain=Math.max(this.maxChain,this.chain);
       const mult=Math.min(5,1+Math.floor(this.chain/5)),xp=(f.kind==='small'?2:f.kind==='medium'?4:7)*(p.frenzy>0?1.25:1),score=Math.round((f.size+10)*mult*(p.frenzy>0?2:1));
-      this.score+=score;const before=Math.floor(Math.min(.999,p.xp/this.level.goal)*3);p.xp=Math.min(this.level.goal,p.xp+xp);const fraction=p.xp/this.level.goal;p.size=sizeAt(fraction);const after=Math.floor(Math.min(.999,fraction)*3);
+      this.score+=score;const before=Math.floor(Math.min(.999,p.xp/this.level.goal)*3);p.xp=Math.min(this.level.goal,p.xp+xp);const fraction=p.xp/this.level.goal;p.size=sizeAt(p.id,fraction);const after=Math.floor(Math.min(.999,fraction)*3);
       const mouth=G.mouth(p);p.biteFlash=.19;this.burst(mouth.x,mouth.y,'#dbe9b9',6);this.float(mouth.x,mouth.y-15,'+'+score);OceanMotion.bitePose(p);this.audio.eat(this.chain,f.size);this.encounter(f.id);
-      if(after>before){this.audio.effect('playerGrow',660,.2,'sine',.15,1100);this.events.onToast?.('长大了！',after===1?'现在可以吞食中型鱼':'现在可以挑战更大的鱼')}
+      if(after>before){this.audio.effect('playerGrow',660,.2,'sine',.15,1100);this.events.onToast?.(tr('长大了！'),after===1?tr('现在可以吞食中型鱼'):tr('现在可以挑战更大的鱼'))}
       if(this.chain===5)this.audio.cue('feedingFrenzyChime');
-      if(this.chain%10===0){p.frenzy=8;this.events.onToast?.('吞食狂潮',this.free?'8 秒内得分翻倍':'8 秒内得分翻倍 · 成长加速');this.audio.frenzy(this.chain)}
+      if(this.chain%10===0){p.frenzy=8;this.events.onToast?.(tr('吞食狂潮'),this.free?tr('8 秒内得分翻倍'):tr('8 秒内得分翻倍 · 成长加速'));this.audio.frenzy(this.chain)}
       if(!this.free&&p.xp>=this.level.goal)this.finish(true);
       return true;
     }
-    damage(f){const p=this.p;if(!this.vulnerable)return;p.lives--;this.hits++;p.invincible=3;p.stun=.5;p.dizzy=0;this.shake=.6;this.chain=0;this.chainTime=0;p.frenzy=0;this.cancelSuction();this.audio.hit();this.burst(p.x,p.y,'#f3bd9b',14);this.float(p.x,p.y-30,'−1 生命','#f5c5a1',true);const away=Math.sign(p.x-f.x)||1;p.x=clamp(p.x+away*75,40,this.r.W-40);this.mouse=null;if(p.lives<=0)this.finish(false);}
-    finish(won){if(this.state!=='playing'||this.free)return;this.state='ended';this.audio.scene(this.map.id,false);this.keys.clear();const stars=won?clamp(1+(this.p.lives===3?1:0)+(this.remaining>this.level.time*.3||this.maxChain>=12?1:0),1,3):0;if(won)this.audio.win();else this.audio.cue('gameOver');this.events.onFinish?.({won,stars,score:this.score,eaten:this.eaten,maxChain:this.maxChain,level:this.level.id,mode:this.mode,time:this.elapsed,discovered:[...this.seen]});}
-    stop(){this.audio.scene(this.map?.id??0,false);this.state='idle';this.keys.clear();this.mouse=null;}
+    damage(f){const p=this.p;if(!this.vulnerable)return;p.lives--;this.hits++;p.invincible=3;p.stun=.5;p.dizzy=0;this.shake=.6;this.chain=0;this.chainTime=0;p.frenzy=0;this.cancelSuction();this.audio.hit();this.burst(p.x,p.y,'#f3bd9b',14);this.float(p.x,p.y-30,tr('−1 生命'),'#f5c5a1',true);const away=Math.sign(p.x-f.x)||1;p.x=clamp(p.x+away*75,40,this.r.W-40);this.mouse=null;if(p.lives<=0)this.finish(false);}
+    finish(won){
+      if(this.state!=='playing'||this.free)return;
+      this.audio.scene(this.map.id,false);this.keys.clear();this.mouse=null;this.cancelSuction();
+      const stars=won?clamp(1+(this.p.lives===3?1:0)+(this.remaining>this.level.time*.3||this.maxChain>=12?1:0),1,3):0;
+      this.result={won,stars,score:this.score,eaten:this.eaten,maxChain:this.maxChain,level:this.level.id,
+        mode:this.mode,time:this.elapsed,discovered:[...this.seen]};
+      if(!won){this.audio.cue('gameOver');this.settle();return;}
+      this.state='clearing';this.clearTime=0;this.fanfareStarted=false;
+      this.stars=[];this.pickups=[];this.shake=0;this.chain=0;
+      const p=this.p;
+      p.dash=p.frenzy=p.dizzy=p.invincible=p.stun=p.vx=p.vy=0;
+      const bounds=this.bounds();
+      this.clearOrigin={x:p.x,y:p.y,centerY:(bounds.top+bounds.bottom)/2};
+      for(const f of [...this.fish,...this.ambient]){
+        const left=f.x<this.r.W/2;
+        f.depart={x:f.x,dir:left?-1:1,span:(left?-f.size:this.r.W+f.size)-f.x};
+        f.chasing=false;f.prey=null;
+      }
+      this.events.onClear?.();
+    }
+    updateClear(dt){
+      this.clearTime+=dt;
+      const p=this.p,t=Math.min(1,this.clearTime/this.exitDuration),origin=this.clearOrigin;
+      const drift=t*t*(3-2*t),direction=origin.x<this.r.W/2?1:-1;
+      p.x=origin.x+(this.r.W*.5-origin.x)*drift;
+      p.y=origin.y+(origin.centerY-origin.y)*drift+(this.r.reduced?0:Math.sin(this.clearTime*3)*6*drift);
+      p.biteFlash=Math.max(0,p.biteFlash-dt);
+      OceanMotion.turn(p,direction,dt);OceanMotion.jaw(p,dt,false,this.sceneTime);
+      if(!this.fanfareStarted){
+        for(const f of [...this.fish,...this.ambient]){
+          const {x,dir,span}=f.depart;
+          f.puff=Math.max(0,(f.puff||0)-dt*4);
+          OceanMotion.turn(f,dir,dt*2);OceanMotion.jaw(f,dt*2,false,this.sceneTime);
+          f.x=x+span*(t*t*(2-t));f.vx=dir*320;f.vy=0;
+        }
+        if(t===1){
+          this.fish=[];this.ambient=[];this.fanfareStarted=true;
+          this.winVoice=this.audio.win()||null;
+          this.burst(p.x,p.y,'#ffe2a3',30);
+          this.events.onFanfare?.();
+        }
+      }
+      this.updateParticles(dt);
+      const age=this.clearTime-this.exitDuration;
+      // Browsers may deny playback or suspend a media element. A muted game
+      // still completes, while an audible full-length jingle gets time to end.
+      const voice=this.winVoice;
+      if(this.fanfareStarted&&age>=1.15&&(!voice||voice.ended||voice.error||
+           (voice.paused&&age>=4.1)||age>=6.5))this.settle();
+    }
+    settle(){
+      if(!this.result||this.state==='ended')return;
+      this.state='ended';this.winVoice?.pause();this.winVoice=null;
+      this.events.onFinish?.(this.result);
+    }
+    updateParticles(dt){
+      for(let i=this.particles.length-1;i>=0;i--){
+        const q=this.particles[i];q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;
+        if(q.life<=0)this.particles.splice(i,1);
+      }
+    }
+    stop(){this.winVoice?.pause();this.winVoice=null;this.audio.scene(this.map?.id??0,false);this.state='idle';this.keys.clear();this.mouse=null;}
     update(dt){
-      if(this.state!=='playing')return;dt=Math.min(.04,dt);this.elapsed+=dt;const p=this.p,b=this.bounds();
+      dt=Math.min(.04,dt);
+      if(this.state==='entering'){this.updateEntry(dt);return;}
+      if(this.state==='clearing'){this.updateClear(dt);return;}
+      if(this.state!=='playing')return;this.elapsed+=dt;const p=this.p,b=this.bounds();
       if(this.mode==='classic'){this.remaining=Math.max(0,this.remaining-dt);if(this.remaining===0){this.finish(false);return}}
       let pBefore=G.snapshot(p);
       const previous=new Map(this.fish.map(f=>[f,G.snapshot(f)]));previous.set(p,pBefore);
@@ -219,8 +319,8 @@ window.OceanEngine = (() => {
       this.spawnClock-=dt;if(this.spawnClock<=0){this.spawnClock=.32;const pc=this.fish.filter(f=>f.kind==='predator').length;if(pc<this.level.threats)this.spawnFish(false,'predator');else if(this.fish.length<this.level.density)this.spawnFish();const edible=this.fish.filter(f=>this.canEat(f)).length;if(edible<12&&this.fish.length<this.level.density+8)this.spawnFish(false,'small');}
       this.pickupClock-=dt;if(this.pickupClock<=0){this.pickupClock=rnd(9,13);this.pickups.push({x:rnd(80,this.r.W-80),y:rnd(b.top+50,b.bottom-30),kind:Math.random()<.55?'pearl':'bubble',life:14})}
       for(let i=this.pickups.length-1;i>=0;i--){const q=this.pickups[i];q.life-=dt;const mouth=G.mouth(p),pearl=q.kind!=='bubble',reach=pearl?mouth.r+10:p.size*.38+10,origin=pearl?mouth:p;
-        if(p.dizzy<=0&&Math.hypot(q.x-origin.x,q.y-origin.y)<reach){if(pearl){const black=q.kind==='blackPearl',value=black?1000:250;this.score+=value;this.float(q.x,q.y,(black?'黑珍珠':'白珍珠')+' +'+value,black?'#d7c6ff':'#f1dfab')}else{p.energy=100;if(!this.free)this.remaining+=8;this.float(q.x,q.y,this.free?'冲刺充满':'+8 秒 · 冲刺充满','#c8f0ed')}this.audio.effect(pearl?'oysterPearl':this.free?'bubbles2':'bubbles1',1047,.15,'sine',.12,1600);q.life=0;}if(q.life<=0)this.pickups.splice(i,1)}
-      for(let i=this.particles.length-1;i>=0;i--){const q=this.particles[i];q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.life<=0)this.particles.splice(i,1)}
+        if(p.dizzy<=0&&Math.hypot(q.x-origin.x,q.y-origin.y)<reach){if(pearl){const black=q.kind==='blackPearl',value=black?1000:250;this.score+=value;this.float(q.x,q.y,(black?tr('黑珍珠'):tr('白珍珠'))+' +'+value,black?'#d7c6ff':'#f1dfab')}else{p.energy=100;if(!this.free)this.remaining+=8;this.float(q.x,q.y,this.free?tr('冲刺充满'):tr('+8 秒 · 冲刺充满'),'#c8f0ed')}this.audio.effect(pearl?'oysterPearl':this.free?'bubbles2':'bubbles1',1047,.15,'sine',.12,1600);q.life=0;}if(q.life<=0)this.pickups.splice(i,1)}
+      this.updateParticles(dt);
       this.events.onUpdate?.(this);
     }
   }
