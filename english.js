@@ -1,11 +1,12 @@
 // The original IDs, habitat pools and collision data stay identical in both languages.
 (() => {
   if(!OceanLocale.english)return;
-  const {maps,levels,species,roleNames}=OceanData;
+  const {maps,levels,species,roleNames,scenes}=OceanData;
+  for(const scene of scenes)scene.name=scene.en;
   const seas=[
     ['Coral Lagoon','Search the coral branches for damselfish as you travel from the Indo-Pacific to the Red Sea and the Caribbean.',
       'Indo-Pacific Reef|Red Sea Reef|Caribbean Wall',
-      'First Dive|Coral Gaps|Silver Shoals|Reef Hunters|Tidal Feast|King of the Reef'],
+      'First Dive|Coral Gaps|Star Fish|Reef Hunters|Tidal Feast|King of the Reef'],
     ['Kelp Forest','Look for sheephead among the giant kelp of California and leafy seadragons in the seaweed beds of southern Australia.',
       'NE Atlantic Kelp|California Kelp|South Australia',
       'Filtered Light|Swaying Fronds|A Hunter’s Shadow|Golden Ripples|Against the Flow|Forest Crown'],
@@ -15,9 +16,9 @@
     ['Open Ocean','Follow flyingfish and scad through sunlit waters. Watch for oceanic whitetips patrolling the surface.',
       'Tropical Pacific|North Atlantic Front',
       'Offshore|Chasing Blue|Tuna Storm|Passing Giants|Ocean Frenzy|Lord of the Blue'],
-    ['Shipwreck','Find pineconefish inside a wreck off Japan. In the eastern Atlantic, look for lobsters beneath the hull.',
+    ['Shipwreck','Look for pineconefish off Japan, or swim among the stone arches and pottery of an old Atlantic port.',
       'Wrecks of Japan|Old Atlantic Port',
-      'Silent Deck|Rusty Corridors|Cabin Shadows|Sunken Treasure|Wreck Chase|The Watchkeeper'],
+      'Silent Deck|Lost City|Cabin Shadows|Sunken Treasure|Wreck Chase|Pottery Cave'],
     ['Polar Seas','Polar cod and capelin gather on the Arctic shelf. At the Antarctic ice edge, watch for krill and silverfish.',
       'Arctic Shelf|Antarctic Ice Edge',
       'Under the Ice|Cold Currents|Blue Crevasse|Orca Trail|Race on Ice|Polar Survival'],

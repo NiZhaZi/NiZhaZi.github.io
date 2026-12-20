@@ -11,6 +11,7 @@ window.OceanEngine = (() => {
       this.level=OceanData.levels[clamp(levelId|0,0,OceanData.levels.length-1)];this.map=OceanData.forLevel(this.level);this.mode=mode;this.state='playing';this.elapsed=0;this.remaining=this.free?Infinity:this.level.time;this.score=0;this.eaten=0;this.chain=0;this.maxChain=0;this.chainTime=0;this.hits=0;this.shake=0;this.suction=0;this.suckCooldown=0;this.spawnClock=0;this.pickupClock=7;this.fish=[];this.ambient=[];this.particles=[];this.pickups=[];this.mouse=null;this.keys.clear();this.seen=new Set();this.runSaved=false;
       this.stars=[];this.starClock=2.4;this.starsCaught=0;this.ambienceClock=6;this.ambienceIndex=0;
       this.npcEaten=0;this.clamEaten=0;this.bounces=0;
+      this.shoals=[];
       const b=this.bounds(),chosen=OceanData.classicPlayers.includes(playerId)?playerId:this.map.player;this.p={id:chosen,isPlayer:true,x:this.r.W*.38,y:(b.top+b.bottom)/2,size:sizeAt(chosen,this.free?1:0),xp:this.free?this.level.goal:0,dir:1,vx:0,vy:0,energy:100,dash:0,dashCooldown:0,lives:this.free?Infinity:3,invincible:this.free?0:3,frenzy:0,stun:0,dizzy:0,stingGrace:0,phase:0,biteFlash:0};
       for(let i=0;i<this.level.density;i++)this.spawnFish(true,i<this.level.threats?'predator':i<this.level.threats+12?'small':undefined);
       for(const id of [38,43])if([...this.map.medium,...this.map.large].includes(id)&&!this.fish.some(f=>f.id===id))this.spawnFish(true,this.map.medium.includes(id)?'medium':'large',id);
@@ -21,6 +22,35 @@ window.OceanEngine = (() => {
     get free(){return this.mode==='explore'}
     get vulnerable(){return this.state==='playing'&&!this.free&&this.p.invincible<=0}
     bounds(){const s=this.r.scale||1;return {left:28,right:this.r.W-28,top:90/s,bottom:this.r.H-(this.r.width<700?182:136)/s};}
+    // Let each new size open a short feeding opportunity. Use local, mobile
+    // prey and stagger entry offscreen so the fish can be chased or inhaled.
+    inviteShoal(stage){
+      const swimmers=this.map.small.filter(id=>!OceanData.species[id].benthic);
+      const schooling=swimmers.filter(id=>OceanData.species[id].role==='school');
+      const id=pick(schooling.length?schooling:swimmers);
+      if(id===undefined)return;
+      const [low,high]=OceanData.species[id].layer||[.14,.86];
+      const dir=stage===1?1:-1;
+      this.shoals.push({id,dir,low,high,center:low+(high-low)*(stage===1?.36:.68),
+        count:stage===1?5:6,entered:0,delay:0});
+      return dir;
+    }
+    updateShoals(dt){
+      if(!this.shoals.length)return;
+      const b=this.bounds();
+      for(const shoal of this.shoals){
+        shoal.delay-=dt;
+        if(shoal.delay>0)continue;
+        const f=this.spawnFish(false,'small',shoal.id),i=shoal.entered++;
+        f.dir=shoal.dir;f.x=f.dir>0?-f.size:this.r.W+f.size;
+        f.speed=88+rnd(-4,4);f.vx=f.dir*f.speed;
+        const spread=(i%2===0?1:-1)*(1+Math.floor(i/2));
+        f.layer=clamp(shoal.center+spread*.038,shoal.low,shoal.high);
+        f.y=b.top+f.layer*(b.bottom-b.top);
+        shoal.delay+=.33;
+      }
+      this.shoals=this.shoals.filter(s=>s.entered<s.count);
+    }
     spawnFish(initial=false,force,requestedId){
       const m=this.map,b=this.bounds(),roll=Math.random(),kind=force||(roll<.58?'small':roll<.83?'medium':roll<.97?'large':'hazard');
       const pool=kind==='predator'?'predators':kind==='hazard'?'hazards':kind;
@@ -173,16 +203,20 @@ window.OceanEngine = (() => {
       const mult=Math.min(5,1+Math.floor(this.chain/5)),xp=(f.kind==='small'?2:f.kind==='medium'?4:7)*(p.frenzy>0?1.25:1),score=Math.round((f.size+10)*mult*(p.frenzy>0?2:1));
       this.score+=score;const before=Math.floor(Math.min(.999,p.xp/this.level.goal)*3);p.xp=Math.min(this.level.goal,p.xp+xp);const fraction=p.xp/this.level.goal;p.size=sizeAt(p.id,fraction);const after=Math.floor(Math.min(.999,fraction)*3);
       const mouth=G.mouth(p);p.biteFlash=.19;this.burst(mouth.x,mouth.y,'#dbe9b9',6);this.float(mouth.x,mouth.y-15,'+'+score);OceanMotion.bitePose(p);this.audio.eat(this.chain,f.size);this.encounter(f.id);
-      if(after>before){this.audio.effect('playerGrow',660,.2,'sine',.15,1100);this.events.onToast?.(tr('长大了！'),after===1?tr('现在可以吞食中型鱼'):tr('现在可以挑战更大的鱼'))}
       if(this.chain===5)this.audio.cue('feedingFrenzyChime');
       if(this.chain%10===0){p.frenzy=8;this.events.onToast?.(tr('吞食狂潮'),this.free?tr('8 秒内得分翻倍'):tr('8 秒内得分翻倍 · 成长加速'));this.audio.frenzy(this.chain)}
+      if(!this.free&&after>before){
+        this.audio.effect('playerGrow',660,.2,'sine',.15,1100);
+        const invitation=this.inviteShoal(after);
+        this.events.onToast?.(tr('长大了！'),invitation===1?tr('鱼群从左侧游入'):tr('鱼群从右侧游入'));
+      }
       if(!this.free&&p.xp>=this.level.goal)this.finish(true);
       return true;
     }
     damage(f){const p=this.p;if(!this.vulnerable)return;p.lives--;this.hits++;p.invincible=3;p.stun=.5;p.dizzy=0;this.shake=.6;this.chain=0;this.chainTime=0;p.frenzy=0;this.cancelSuction();this.audio.hit();this.burst(p.x,p.y,'#f3bd9b',14);this.float(p.x,p.y-30,tr('−1 生命'),'#f5c5a1',true);const away=Math.sign(p.x-f.x)||1;p.x=clamp(p.x+away*75,40,this.r.W-40);this.mouse=null;if(p.lives<=0)this.finish(false);}
     finish(won){
       if(this.state!=='playing'||this.free)return;
-      this.audio.scene(this.map.id,false);this.keys.clear();this.mouse=null;this.cancelSuction();
+      this.audio.scene(this.map.id,false);this.keys.clear();this.mouse=null;this.cancelSuction();this.shoals=[];
       const stars=won?clamp(1+(this.p.lives===3?1:0)+(this.remaining>this.level.time*.3||this.maxChain>=12?1:0),1,3):0;
       this.result={won,stars,score:this.score,eaten:this.eaten,maxChain:this.maxChain,level:this.level.id,
         mode:this.mode,time:this.elapsed,discovered:[...this.seen]};
@@ -308,6 +342,7 @@ window.OceanEngine = (() => {
       this.suction=Math.max(0,this.suction-dt);
       this.updateStars(dt,pBefore);
       E.feedNpcs(this,previous);E.updateClams(this,dt);if(this.state!=='playing')return;
+      this.updateShoals(dt);
       this.ambienceClock-=dt;
       if(this.ambienceClock<=0){
         const index=this.ambienceIndex++%2;

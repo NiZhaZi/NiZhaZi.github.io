@@ -130,11 +130,11 @@ window.OceanData = (() => {
   for(const id of [38,43]){species[id].puffer=true;species[id].note+=' 游戏中遇到较大的鱼靠近会鼓胀，膨胀时不能吞食，会弹开碰到它的鱼；缩回后恢复普通体型规则。';}
   const classicPlayers=[37,8,35,36,31];
   const maps = [
-    {id:0,name:'珊瑚浅海',en:'CORAL LAGOON',depth:'02 — 30 M',color:'#64dfcd',desc:'从印太珊瑚浅礁游到红海与加勒比。寻找躲在珊瑚间的雀鲷。',current:0,dark:0,stages:['初入浅海','珊瑚间隙','银色鱼群','暗礁猎手','潮汐盛宴','礁区之王']},
+    {id:0,name:'珊瑚浅海',en:'CORAL LAGOON',depth:'02 — 30 M',color:'#64dfcd',desc:'从印太珊瑚浅礁游到红海与加勒比。寻找躲在珊瑚间的雀鲷。',current:0,dark:0,stages:['初入浅海','珊瑚间隙','海星礁壁','暗礁猎手','潮汐盛宴','礁区之王']},
     {id:1,name:'海带森林',en:'KELP FOREST',depth:'15 — 45 M',color:'#b3cd83',desc:'在加州巨藻林寻找羊头鱼，在南澳海藻床辨认叶海龙。',current:12,dark:0,stages:['林间微光','摇曳长廊','猎手的影子','金色波纹','逆流前行','森林领主']},
     {id:2,name:'红树林河口',en:'MANGROVE ESTUARY',depth:'02 — 15 M',color:'#d5c38c',desc:'红树根间藏着鲻鱼和幼鲷。沿着水面寻找射水鱼。',current:28,dark:0,stages:['根系迷宫','涨潮时分','河口快游','沙洲伏击','银鳞漩涡','潮间霸主']},
     {id:3,name:'蔚蓝远洋',en:'THE OPEN BLUE',depth:'00 — 180 M',color:'#79c9ef',desc:'追随飞鱼和圆鲹穿越大洋表层，留意巡游的长鳍真鲨。',current:18,dark:0,stages:['离岸航线','追逐蓝光','金枪鱼风暴','巨兽来访','远洋狂潮','蓝海王者']},
-    {id:4,name:'沉船遗迹',en:'THE LOST WRECK',depth:'12 — 100 M',color:'#a5bbc7',desc:'日本近海的船舱藏着松球鱼。转到东大西洋，在船底寻找螯龙虾。',current:6,dark:.16,stages:['无声甲板','锈色回廊','船舱藏影','海底宝藏','残骸追逐','遗迹守望']},
+    {id:4,name:'沉船遗迹',en:'THE LOST WRECK',depth:'12 — 100 M',color:'#a5bbc7',desc:'在日本近海的沉船里寻找松球鱼，或游过东大西洋旧港的石拱和陶罐。',current:6,dark:.16,stages:['无声甲板','失落古城','船舱藏影','海底宝藏','残骸追逐','陶罐洞穴']},
     {id:5,name:'极地冰海',en:'POLAR WATERS',depth:'10 — 350 M',color:'#b4e3ec',desc:'北极圈有成群的极地鳕和毛鳞鱼，南极冰缘则聚集着磷虾和银鱼。',current:22,dark:.07,stages:['冰下之光','寒流鱼群','蓝色裂隙','虎鲸航迹','冰海竞速','极境生存']},
     {id:6,name:'暮光水域',en:'THE TWILIGHT ZONE',depth:'200 — 1,000 M',color:'#9eafe4',desc:'日光渐渐退去，生物微光浮现。视野收窄，保持耐心。',current:8,dark:.32,stages:['光的边缘','海洋之雪','微光猎手','无声迁徙','幽蓝脉冲','暮光之主']},
     {id:7,name:'深渊热泉',en:'THE ABYSS',depth:'1,000 — 3,500 M',color:'#bca6df',desc:'从深海陆坡潜入大西洋中脊。留意热泉盲虾和沿海底游动的绵鳚。',current:10,dark:.43,stages:['深渊入口','黑色烟囱','热泉边缘','最后的光','寂静狂潮','深海食物链']},
@@ -178,9 +178,20 @@ window.OceanData = (() => {
     m.zones=communities[m.id];m.player=m.zones[0].player;
     for(const pool of pools)m[pool]=[...new Set(m.zones.flatMap(z=>z[pool]))];
   }
+  // Scenes decorate existing habitats. Their level numbers are one-based
+  // here so the gallery, campaign and free swim share one route table.
+  const scenes=[
+    {key:'ridge',name:'珊瑚海岭',en:'Big Ridge',levels:[1,2,4,5]},
+    {key:'deep',name:'幽暗深海',en:'Deep Sea',levels:[37,38,39,40,41,42]},
+    {key:'city',name:'失落古城',en:'Lost City',levels:[26],file:'scenes/city.webp',focus:[.07,.59]},
+    {key:'pottery',name:'陶罐洞穴',en:'Pottery Cave',levels:[30],file:'scenes/pottery.webp',focus:[.06,.76]},
+    {key:'stars',name:'海星礁壁',en:'Star Fish',levels:[3,6],file:'scenes/stars.webp',focus:[.99,.34]},
+    {key:'wreck',name:'海底宝藏',en:'Sunken Treasure',levels:[28]}
+  ];
+  const sceneAt=new Map(scenes.flatMap(scene=>scene.levels.map(n=>[n-1,scene])));
   function atZone(mapId,local=0){
     const map=maps[mapId];
-    return {...map,...map.zones[local%map.zones.length]};
+    return {...map,...map.zones[local%map.zones.length],scene:sceneAt.get(mapId*6+local)};
   }
   const forLevel=level=>atZone(level.map,level.local);
   for(const s of species){
@@ -229,7 +240,25 @@ window.OceanData = (() => {
     const start=Math.min(73,Math.max(61,64+.05*(n-92)));
     return start+(adult-start)*Math.pow(Math.max(0,Math.min(1,fraction)),.78);
   }
-  const levels=maps.flatMap(m=>m.stages.map((title,n)=>({id:m.id*6+n,map:m.id,local:n,title,goal:64+n*9+m.id*4,time:190-n*6,density:30+n*2,threats:1+Math.floor(n/3),subtitle:n===5?'海域终章':n<2?'适应海域':n<4?'成长挑战':'生存进阶'})));
+  // Turn the extra play time into hunting, without changing damage, chase
+  // rates, or the number of predators. There is no minimum time to finish.
+  const levels=maps.flatMap(m=>m.stages.map((title,n)=>({
+    id:m.id*6+n,map:m.id,local:n,title,
+    goal:114+n*16+m.id*7,time:225-n*5+m.id*2,
+    density:30+n*2,threats:1+Math.floor(n/3),
+    subtitle:n===5?'海域终章':n<2?'适应海域':n<4?'成长挑战':'生存进阶'
+  })));
+  // Keep the first playable stop for each distinct habitat and backdrop.
+  // The old port has three looks but the same local species.
+  for(const m of maps){
+    const seen=new Map();
+    for(const l of levels.filter(l=>l.map===m.id)){
+      const key=[l.local%m.zones.length,sceneAt.get(l.id)?.file].join('/');
+      if(!seen.has(key))seen.set(key,l.local);
+      l.stop=seen.get(key);
+    }
+    m.stops=[...seen.values()];
+  }
   const roleNames={bonus:'下落奖励',school:'群游鱼类',reef:'礁区鱼类',hunter:'捕食鱼类',apex:'大型追逐者',neutral:'环境生物',hazard:'接触眩晕',bottom:'近底生物',squid:'敏捷游泳者',deep:'深水猎手'};
-  return {species,maps,levels,roleNames,classicPlayers,forLevel,atZone,bodySpan,heroSpan};
+  return {species,maps,levels,scenes,roleNames,classicPlayers,forLevel,atZone,bodySpan,heroSpan};
 })();

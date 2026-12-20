@@ -56,14 +56,14 @@
   function starsHTML(n){return Array.from({length:3},(_,i)=>'<span class="'+(i<n?'earned':'')+'">'+(i<n?'★':'☆')+'</span>').join('')}
   function showView(next){
     if(next==='jaws'){filter='new';next='codex';}
-    if(!['home','worlds','codex'].includes(next))next='home';
+    if(!['home','worlds','scenes','codex'].includes(next))next='home';
     if(g.phase==='clearing')return;
     if(g.active||g.state==='paused')recordRun(false);
     if(loadingStage){stageLoad++;loadingStage=false;$('loading').classList.add('hidden');}
     r.mapSheets?.clear();if(g.state!=='idle')g.stop();view=next;closeDialog();sound.showMenu(mapChoice);$('header').classList.remove('hidden');$('menus').classList.remove('hidden');$('hud').classList.add('hidden');$('shade').classList.remove('playing');$('shade').classList.toggle('subpage',next!=='home');
     document.querySelectorAll('.view').forEach(el=>el.classList.toggle('active',el.id===next));document.querySelectorAll('.nav').forEach(el=>el.classList.toggle('active',el.dataset.view===next));
     history.replaceState(null,'','#'+(next==='codex'&&filter==='new'?'jaws':next));
-    if(next==='worlds')renderWorlds();if(next==='codex')renderCodex();if(next==='home')updateHome();
+    if(next==='scenes')renderScenes();if(next==='worlds')renderWorlds();if(next==='codex')renderCodex();if(next==='home')updateHome();
   }
   function updateHome(){
     const hero=localMap().player,s=D.species[hero];$('heroSpecies').textContent=s.name;$('heroLatin').textContent=s.latin;
@@ -71,9 +71,29 @@
     const level=D.levels[C.current(save)];
     $('campaignLabel').textContent=C.complete(save)?tr('全关通关 · 重玩'):save.cleared?tr('继续闯关'):tr('开始闯关');
     $('campaignHint').textContent=C.complete(save)?tr('选择已通过的关卡'):stageName(level);
-    $('exploreHint').textContent=localMap().region+tr(' · 最大形态');
+    const selected=localMap();$('exploreHint').textContent=(selected.scene?.file?selected.scene.name:selected.region)+tr(' · 最大形态');
   }
   function buildRail(){const rail=$('worldRail');rail.replaceChildren();D.maps.forEach(m=>{const b=document.createElement('button');b.className='rail-card';b.title=m.name;b.setAttribute('aria-label',tr('选择探索海域 · ')+m.name);b.innerHTML='<small>0'+(m.id+1)+'</small><strong>'+m.name+'</strong><span class="arrow">↗</span>';const c=makeCanvas(400,180);r.thumbnail(c,m.id);b.prepend(c);b.onclick=()=>{mapChoice=m.id;updateHome()};rail.appendChild(b)});updateHome()}
+  function renderScenes(){
+    const grid=$('sceneGrid');
+    if(grid.childElementCount)return;
+    for(const scene of D.scenes){
+      const ids=scene.levels,level=D.levels[ids[0]-1],m=D.forLevel(level);
+      const b=document.createElement('button'),art=makeCanvas(920,518);
+      const numbers=ids.length===1?stageNumber(level.id):
+        ids.length===ids.at(-1)-ids[0]+1?stageNumber(level.id)+'–'+stageNumber(ids.at(-1)-1):
+        ids.map(n=>stageNumber(n-1)).join(' / ');
+      const where=OceanLocale.english&&ids.length>1?'Levels '+numbers:tr('第 ')+numbers+tr(' 关');
+      b.className='scene-card';
+      b.setAttribute('aria-label',scene.name+' · '+tr('无敌探索')+' · '+where);
+      b.innerHTML='<span class="scene-level">'+where+'</span>'+
+        '<span class="scene-name"><strong>'+scene.name+'</strong><small>'+m.name+' · '+m.region+'</small></span>'+
+        '<span class="scene-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.7v14.6L19 12z"/></svg></span>';
+      r.thumbnail(art,m.id,scene);b.prepend(art);
+      b.onclick=()=>startGame(level.id,'explore');
+      grid.appendChild(b);
+    }
+  }
   function renderWorlds(){
     const current=C.current(save),stage=D.levels[current],complete=C.complete(save);
     $('completedCount').textContent=String(save.cleared).padStart(2,'0');
@@ -84,9 +104,17 @@
     const tabs=$('mapTabs');tabs.replaceChildren();
     for(const m of D.maps){const b=document.createElement('button');b.className='map-tab'+(m.id===mapChoice?' selected':'');b.setAttribute('role','tab');b.setAttribute('aria-selected',m.id===mapChoice);b.innerHTML='<small>0'+(m.id+1)+'</small>'+m.name;b.onclick=()=>{mapChoice=m.id;renderWorlds()};tabs.appendChild(b)}
     const m=localMap(),zones=$('zoneSelect');
-    zones.replaceChildren(...m.zones.map((z,i)=>new Option(z.region,i)));
+    zones.replaceChildren(...m.stops.map(local=>{
+      const stop=D.atZone(m.id,local);
+      return new Option(stop.region+(stop.scene?' · '+stop.scene.name:''),local);
+    }));
     zones.value=zoneChoice[mapChoice];zones.onchange=()=>{zoneChoice[mapChoice]=Number(zones.value);renderWorlds();};
-    renderPlayerChoice();r.thumbnail($('worldFeatureImage'),m.id);$('worldDepth').textContent=m.depth;$('worldEnglish').textContent=OceanLocale.english?m.region:m.en;$('worldTitle').textContent=m.name;$('worldDescription').textContent=m.desc;
+    renderPlayerChoice();r.thumbnail($('worldFeatureImage'),m.id,m.scene);
+    $('worldFeatureImage').style.objectPosition=(m.scene?.focus?.[0]??.5)*100+'% center';
+    $('worldDepth').textContent=m.depth;
+    $('worldEnglish').textContent=m.scene?m.name+' · '+m.region:OceanLocale.english?m.region:m.en;
+    $('worldTitle').textContent=m.scene?.name||m.name;
+    $('worldDescription').textContent=m.desc;
     const levels=D.levels.filter(l=>l.map===m.id);
     $('worldCompletion').textContent=levels.filter(l=>l.id<save.cleared).length+' / '+levels.length+tr(' 已通过');
     const grid=$('levelGrid');grid.replaceChildren();
@@ -99,7 +127,7 @@
       b.setAttribute('aria-label',stageName(l)+tr('，')+D.forLevel(l).region+tr('，')+status+(best?tr('，')+best:''));
       const mark=locked?'<svg class="lock-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>':starsHTML(save.stars[l.id]);
       b.innerHTML='<div class="level-number">'+stageNumber(l.id)+'</div><div class="level-stars">'+mark+'</div><div class="level-title">'+l.title+'</div><div class="level-caption">'+D.forLevel(l).region+(best?'<br>'+best:'')+'</div>';
-      b.title=status+(best?' · '+best:'');
+      b.title=status+' · '+(D.forLevel(l).scene?.name||D.forLevel(l).region)+(best?' · '+best:'');
       if(!locked)b.onclick=()=>startGame(l.id);
       grid.appendChild(b);
     }
@@ -207,9 +235,9 @@
     loadingStage=false;overlay.classList.add('hidden');
     view='play';$('header').classList.add('hidden');$('menus').classList.add('hidden');$('hud').classList.remove('hidden');
     $('shade').classList.add('playing');$('shade').classList.remove('subpage');
-    mapChoice=map.id;zoneChoice[map.id]=D.levels[level].local%map.zones.length;g.start(level,mode,player);
+    mapChoice=map.id;zoneChoice[map.id]=D.levels[level].stop;g.start(level,mode,player);
     $('hudChapter').textContent=g.free?g.map.name+tr(' · 无敌探索'):tr('第 ')+stageNumber(level)+' / '+D.levels.length+tr(' 关 · ')+g.map.region;
-    $('hudTitle').textContent=g.free?g.map.region:g.level.title;
+    $('hudTitle').textContent=g.free?(g.map.scene?.name||g.map.region):g.level.title;
     $('encounterToast').classList.add('hidden');$('comboBox').classList.add('hidden');
   }
   function recordRun(won,stars=0){C.record(save,g,won,stars);persist();}
@@ -219,16 +247,17 @@
         $('resumeBtn').onclick=resumeGame;
       },resumeGame);return;
     }
-    const where=g.map.region+' · '+(g.free?tr('无敌探索'):stageName(g.level));
+    const fromScenes=g.free&&location.hash==='#scenes';
+    const where=(g.free&&g.map.scene?g.map.scene.name+' · ':'')+g.map.region+' · '+(g.free?tr('无敌探索'):stageName(g.level));
     openDialog(tr('<div class="eyebrow">PAUSED</div><h2 id="dialogTitle">已暂停</h2><p>')+where+tr('<br>分数 ')+g.score.toLocaleString()+tr(' · 已吞食 ')+g.eaten+tr(' 条 · 海星 ')+g.starsCaught+tr(' 颗</p>')+
       tr('<button id="resumeBtn" class="button primary">继续游动</button>')+
       '<button id="restartBtn" class="button ghost">'+(g.free?tr('重新探索'):tr('重新开始本关'))+'</button>'+
       tr('<button id="pauseSettings" class="button ghost">声音与画面设置</button>')+
-      '<button id="backToWorlds" class="button ghost">'+(g.free?tr('结束探索，返回海域'):tr('返回闯关航线'))+tr('</button><div class="page-footnote">Esc / P 继续</div>'),()=>{
+      '<button id="backToWorlds" class="button ghost">'+(fromScenes?tr('返回经典场景'):g.free?tr('结束探索，返回海域'):tr('返回闯关航线'))+tr('</button><div class="page-footnote">Esc / P 继续</div>'),()=>{
       $('resumeBtn').onclick=resumeGame;
       $('restartBtn').onclick=()=>{recordRun(false);startGame(g.level.id,g.mode)};
       $('pauseSettings').onclick=()=>showSettings(true);
-      $('backToWorlds').onclick=()=>showView('worlds');
+      $('backToWorlds').onclick=()=>showView(fromScenes?'scenes':'worlds');
     },resumeGame);
   }
   function resumeGame(){closeDialog();sound.unlock();g.resume()}
@@ -382,9 +411,10 @@
   });
   window.addEventListener('keyup',e=>g.keys.delete(e.key.length===1?e.key.toLowerCase():e.key));
   document.addEventListener('visibilitychange',()=>{if(document.hidden){sound.stopPreview();g.pause()}sound.syncMusic()});window.addEventListener('blur',()=>{if(g.active)g.pause()});
-  window.addEventListener('hashchange',()=>{const route=location.hash.slice(1);if(route==='codex')filter='all';if(['home','worlds','codex','jaws'].includes(route))showView(route)});
+  window.addEventListener('hashchange',()=>{const route=location.hash.slice(1);if(route==='codex')filter='all';if(['home','worlds','scenes','codex','jaws'].includes(route))showView(route)});
   let last=performance.now(),time=0;function frame(now){const dt=Math.min(.04,(now-last)/1000);last=now;time+=dt;if(r.ready){if(view==='play'&&g.p){g.update(dt);r.game(g,g.sceneTime)}else r.ambient(mapChoice,time,view==='home',zoneChoice[mapChoice])}if(activePreview&&now>=activePreview.next){activePreview.next=now+1000/30;activePreview.advance(now);}
     requestAnimationFrame(frame)}requestAnimationFrame(frame);
   async function init(){try{sound.restore();await r.load((n,total)=>$('loadProgress').textContent=tr('已准备 ')+n+' / '+total+tr(' 份海洋素材'));buildRail();applySound();showView(location.hash.slice(1)||'home');$('loading').style.opacity='0';setTimeout(()=>{if(!loadingStage)$('loading').classList.add('hidden')},500);if(!storageAvailable)notice(tr('浏览器存储不可用，进度暂不能保留。'));}catch(err){$('loadProgress').textContent=err.message+tr('，请刷新重试。');const b=document.createElement('button');b.className='button primary';b.textContent=tr('重新加载');b.onclick=()=>location.reload();$('loading').appendChild(b);console.error(err)}}
+  OceanOffline.install();
   init();
 })();

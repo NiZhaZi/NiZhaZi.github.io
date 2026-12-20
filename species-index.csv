@@ -1,121 +1,121 @@
 ﻿ID,中文名,英文名,学名,动作图集,封面,Eat 帧数,Swim 帧数,Turn 帧数,Puff 帧数,Clam 帧数,栖息环境,游戏出没地点
-0,欧洲鳀,European anchovy,Engraulis encrasicolus,assets/species/000-anchovy/sheet.png,assets/species/000-anchovy/poster.webp,5,14,5,0,0,近岸鱼群,东北大西洋藻林、北大西洋锋面、东大西洋旧港
-1,欧洲沙丁鱼,European sardine,Sardina pilchardus,assets/species/001-sardine/sheet.png,assets/species/001-sardine/poster.webp,5,14,5,0,0,近岸鱼群,东北大西洋藻林、北大西洋锋面、东大西洋旧港
-2,大西洋鲱,Atlantic herring,Clupea harengus,assets/species/002-herring/sheet.png,assets/species/002-herring/poster.webp,5,14,5,0,0,冷水鱼群,东北大西洋藻林、北大西洋锋面、北极圈陆架
-3,眼斑双锯鱼,Clownfish,Amphiprion ocellaris,assets/species/003-clownfish/sheet.png,assets/species/003-clownfish/poster.webp,5,14,5,0,0,热带珊瑚礁,印太珊瑚浅礁
-4,蓝刺尾鱼,Blue tang,Paracanthurus hepatus,assets/species/004-blue-tang/sheet.png,assets/species/004-blue-tang/poster.webp,5,14,5,0,0,热带珊瑚礁,印太珊瑚浅礁
-5,黄高鳍刺尾鱼,Yellow tang,Zebrasoma flavescens,assets/species/005-yellow-tang/sheet.png,assets/species/005-yellow-tang/poster.webp,5,14,5,0,0,热带珊瑚礁,印太珊瑚浅礁
-6,镊口鱼,Copperband butterflyfish,Chelmon rostratus,assets/species/006-butterflyfish/sheet.png,assets/species/006-butterflyfish/poster.webp,5,14,5,0,0,热带珊瑚礁,印太珊瑚浅礁
-7,女王神仙鱼,Queen angelfish,Holacanthus ciliaris,assets/species/007-angelfish/sheet.png,assets/species/007-angelfish/poster.webp,5,14,5,0,0,热带珊瑚礁,加勒比礁壁
-8,蓑鲉,Red lionfish,Pterois volitans,assets/species/008-lionfish/sheet.png,assets/species/008-lionfish/poster.webp,5,14,5,0,0,珊瑚礁与沉船,印太珊瑚浅礁、红海外礁、日本近海沉船
-9,虹彩鹦嘴鱼,Rainbow parrotfish,Scarus guacamaia,assets/species/009-parrotfish/sheet.png,assets/species/009-parrotfish/poster.webp,5,14,5,0,0,热带珊瑚礁,加勒比礁壁、加勒比河口
-10,斑点隆头鱼,Ballan wrasse,Labrus bergylta,assets/species/010-wrasse/sheet.png,assets/species/010-wrasse/poster.webp,5,14,5,0,0,岩礁与海藻区,东北大西洋藻林、东大西洋旧港
-11,欧洲海鲈,European sea bass,Dicentrarchus labrax,assets/species/011-sea-bass/sheet.png,assets/species/011-sea-bass/poster.webp,5,14,5,0,0,近岸与河口,东北大西洋藻林、东大西洋旧港
-12,大西洋鲭,Atlantic mackerel,Scomber scombrus,assets/species/012-mackerel/sheet.png,assets/species/012-mackerel/poster.webp,5,14,5,0,0,温带上层海洋,东北大西洋藻林、北大西洋锋面
-13,红笛鲷,Northern red snapper,Lutjanus campechanus,assets/species/013-red-snapper/sheet.png,assets/species/013-red-snapper/poster.webp,5,14,5,0,0,近岸礁区,加勒比礁壁、加勒比河口
-14,褐点石斑鱼,Brown-marbled grouper,Epinephelus fuscoguttatus,assets/species/014-grouper/sheet.png,assets/species/014-grouper/poster.webp,5,14,5,0,0,珊瑚礁与礁洞,印太珊瑚浅礁、红海外礁、日本近海沉船
-15,珍鲹,Giant trevally,Caranx ignobilis,assets/species/015-trevally/sheet.png,assets/species/015-trevally/poster.webp,5,14,5,0,0,礁区与外海,印太珊瑚浅礁、红海外礁、印太红树水道
-16,鲯鳅,Mahi-mahi,Coryphaena hippurus,assets/species/016-mahi-mahi/sheet.png,assets/species/016-mahi-mahi/poster.webp,5,14,5,0,0,热带与亚热带外海,热带太平洋、北大西洋锋面
-17,大魣,Great barracuda,Sphyraena barracuda,assets/species/017-barracuda/sheet.png,assets/species/017-barracuda/poster.webp,5,14,5,0,0,礁区与外海,印太珊瑚浅礁、红海外礁、加勒比礁壁、印太红树水道、加勒比河口
-18,黄鳍金枪鱼,Yellowfin tuna,Thunnus albacares,assets/species/018-yellowfin-tuna/sheet.png,assets/species/018-yellowfin-tuna/poster.webp,5,14,5,0,0,温暖外海,热带太平洋
-19,大西洋蓝鳍金枪鱼,Atlantic bluefin tuna,Thunnus thynnus,assets/species/019-bluefin-tuna/sheet.png,assets/species/019-bluefin-tuna/poster.webp,5,14,5,0,0,远洋水域,北大西洋锋面
-20,大西洋鳕,Atlantic cod,Gadus morhua,assets/species/020-cod/sheet.png,assets/species/020-cod/poster.webp,5,14,5,0,0,冷水大陆架,东北大西洋藻林、北极圈陆架
-21,大西洋鲑,Atlantic salmon,Salmo salar,assets/species/021-salmon/sheet.png,assets/species/021-salmon/poster.webp,5,14,5,0,0,北大西洋与河流,东北大西洋藻林、北极圈陆架
-22,牙鲆,Olive flounder,Paralichthys olivaceus,assets/species/022-flounder/sheet.png,assets/species/022-flounder/poster.webp,5,14,5,0,0,近岸海底,日本近海沉船
-23,绿裸胸鳝,Green moray,Gymnothorax funebris,assets/species/023-moray/sheet.png,assets/species/023-moray/poster.webp,5,14,5,0,0,礁洞与缝隙,加勒比礁壁
-24,黑鳍礁鲨,Blacktip reef shark,Carcharhinus melanopterus,assets/species/024-reef-shark/sheet.png,assets/species/024-reef-shark/poster.webp,5,14,5,0,0,热带浅礁,印太珊瑚浅礁、红海外礁、印太红树水道
-25,路氏双髻鲨,Scalloped hammerhead,Sphyrna lewini,assets/species/025-hammerhead/sheet.png,assets/species/025-hammerhead/poster.webp,5,14,5,0,0,热带与温带外海,加勒比礁壁、加勒比河口、北大西洋锋面、日本近海沉船
-26,大白鲨,Great white shark,Carcharodon carcharias,assets/species/026-great-white/sheet.png,assets/species/026-great-white/poster.webp,5,14,5,0,0,沿岸与外海,加州巨藻林、南澳海藻床、日本近海沉船、东大西洋旧港
-27,鲸鲨,Whale shark,Rhincodon typus,assets/species/027-whale-shark/sheet.png,assets/species/027-whale-shark/poster.webp,5,14,5,0,0,温暖海洋,红海外礁、热带太平洋
-28,双吻前口蝠鲼,Oceanic manta ray,Mobula birostris,assets/species/028-manta-ray/sheet.png,assets/species/028-manta-ray/poster.webp,5,14,5,0,0,温暖外海,印太珊瑚浅礁、热带太平洋
-29,绿海龟,Green sea turtle,Chelonia mydas,assets/species/029-sea-turtle/sheet.png,assets/species/029-sea-turtle/poster.webp,5,14,5,0,0,热带与亚热带海洋,印太珊瑚浅礁、红海外礁、加勒比礁壁、印太红树水道、加勒比河口、日本近海沉船
-30,宽吻海豚,Bottlenose dolphin,Tursiops truncatus,assets/species/030-dolphin/sheet.png,assets/species/030-dolphin/poster.webp,5,14,5,0,0,沿岸与外海,加勒比礁壁、东北大西洋藻林、加州巨藻林、南澳海藻床、印太红树水道、加勒比河口、热带太平洋、北大西洋锋面、日本近海沉船、东大西洋旧港
-31,虎鲸,Orca,Orcinus orca,assets/species/031-orca/sheet.png,assets/species/031-orca/poster.webp,5,14,5,0,0,多种海洋环境,北极圈陆架、南极冰缘
-32,座头鲸,Humpback whale,Megaptera novaeangliae,assets/species/032-humpback/sheet.png,assets/species/032-humpback/poster.webp,5,14,5,0,0,广泛迁徙的海洋,加州巨藻林、南澳海藻床、北大西洋锋面、北极圈陆架、南极冰缘
-33,海月水母,Moon jelly,Aurelia spp.,assets/species/033-jellyfish/sheet.png,assets/species/033-jellyfish/poster.webp,5,14,5,0,0,近岸与上层海洋,印太珊瑚浅礁、红海外礁、加勒比礁壁、东北大西洋藻林、加州巨藻林、南澳海藻床、印太红树水道、加勒比河口、北大西洋锋面、日本近海沉船、东大西洋旧港、北极圈陆架
-34,莱氏拟乌贼,Bigfin reef squid,Sepioteuthis lessoniana,assets/species/034-squid/sheet.png,assets/species/034-squid/poster.webp,5,14,5,0,0,温暖近岸水域,印太珊瑚浅礁、南澳海藻床、印太红树水道、日本近海沉船
-35,约氏黑角鮟鱇,Black seadevil,Melanocetus johnsonii,assets/species/035-anglerfish/sheet.png,assets/species/035-anglerfish/poster.webp,5,14,5,0,0,深海中层,北太平洋陆坡、北大西洋中层、印度洋深礁、深海大陆坡、大西洋中脊热泉
-36,海鲂,John Dory,Zeus faber,assets/species/036-john-dory/sheet.png,assets/species/036-john-dory/poster.webp,5,14,5,0,0,温带大陆架与近底水域,东北大西洋藻林、南澳海藻床、日本近海沉船、东大西洋旧港
-37,蓝环神仙鱼,Blue-ringed angelfish,Pomacanthus annularis,assets/species/037-blue-ringed-angelfish/sheet.png,assets/species/037-blue-ringed-angelfish/poster.webp,5,14,5,0,0,热带珊瑚礁,印太珊瑚浅礁
-38,叉鼻鲀（黄色型）,Guineafowl puffer,Arothron meleagris,assets/species/038-yellow-guineafowl-puffer/sheet.png,assets/species/038-yellow-guineafowl-puffer/poster.webp,5,14,5,7,0,热带礁区,印太珊瑚浅礁、红海外礁
-39,大西洋蓝枪鱼,Atlantic blue marlin,Makaira nigricans,assets/species/039-blue-marlin/sheet.png,assets/species/039-blue-marlin/poster.webp,5,14,5,0,0,热带与亚热带远洋,北大西洋锋面
-40,地中海银汉鱼,Mediterranean sand smelt,Atherina hepsetus,assets/species/040-sand-smelt/sheet.png,assets/species/040-sand-smelt/poster.webp,5,14,5,0,0,近岸与河口鱼群,东大西洋旧港
-41,白胸刺尾鱼,Powder blue surgeonfish,Acanthurus leucosternon,assets/species/041-powder-blue-tang/sheet.png,assets/species/041-powder-blue-tang/poster.webp,5,14,5,0,0,热带珊瑚礁,印太珊瑚浅礁
-42,黄尾高鳍刺尾鱼,Yellowtail purple tang,Zebrasoma xanthurum,assets/species/042-purple-tang/sheet.png,assets/species/042-purple-tang/poster.webp,5,14,5,0,0,红海与邻近礁区,红海外礁
-43,密斑刺鲀,Spot-fin porcupinefish,Diodon hystrix,assets/species/043-porcupinefish/sheet.png,assets/species/043-porcupinefish/poster.webp,5,14,5,7,0,热带礁区与洞穴,印太珊瑚浅礁、加勒比礁壁、加勒比河口
-44,角镰鱼,Moorish idol,Zanclus cornutus,assets/species/044-moorish-idol/sheet.png,assets/species/044-moorish-idol/poster.webp,5,14,5,0,0,热带珊瑚礁,印太珊瑚浅礁、红海外礁
-45,紫金鲈,Royal gramma,Gramma loreto,assets/species/045-royal-gramma/sheet.png,assets/species/045-royal-gramma/poster.webp,5,14,5,0,0,加勒比礁壁与岩穴,加勒比礁壁
-46,角箱鲀,Longhorn cowfish,Lactoria cornuta,assets/species/046-longhorn-cowfish/sheet.png,assets/species/046-longhorn-cowfish/poster.webp,5,14,5,0,0,热带沙地与海草床,印太珊瑚浅礁、红海外礁
-47,条纹羊鱼,Striped red mullet,Mullus surmuletus,assets/species/047-red-mullet/sheet.png,assets/species/047-red-mullet/poster.webp,5,14,5,0,0,温带沙底与岩礁,东北大西洋藻林、东大西洋旧港
-48,蓝鳍鲂鮄,Bluefin gurnard,Chelidonichthys kumu,assets/species/048-bluefin-gurnard/sheet.png,assets/species/048-bluefin-gurnard/poster.webp,5,14,5,0,0,温带大陆架海底,南澳海藻床、日本近海沉船
-49,长吻海马,Longsnout seahorse,Hippocampus reidi,assets/species/049-longsnout-seahorse/sheet.png,assets/species/049-longsnout-seahorse/poster.webp,5,14,5,0,0,热带近岸海草与红树林,加勒比礁壁、加勒比河口
-50,普通章鱼,Common octopus,Octopus vulgaris,assets/species/050-common-octopus/sheet.png,assets/species/050-common-octopus/poster.webp,5,14,5,0,0,温暖海底与岩穴,东北大西洋藻林、东大西洋旧港
-51,欧洲乌贼,Common cuttlefish,Sepia officinalis,assets/species/051-common-cuttlefish/sheet.png,assets/species/051-common-cuttlefish/poster.webp,5,14,5,0,0,温带近岸海底,东北大西洋藻林、东大西洋旧港
-52,大砗磲,Giant clam,Tridacna gigas,assets/species/052-giant-clam/sheet.png,assets/species/052-giant-clam/poster.webp,5,14,5,0,5,热带浅礁,印太珊瑚浅礁
-53,蓝指海星,Blue sea star,Linckia laevigata,assets/species/053-blue-sea-star/sheet.png,assets/species/053-blue-sea-star/poster.webp,5,14,5,0,0,热带浅海礁坪,全海域下落奖励
-54,翻车鱼,Ocean sunfish,Mola mola,assets/species/054-ocean-sunfish/sheet.png,assets/species/054-ocean-sunfish/poster.webp,5,14,5,0,0,温带与热带远洋,热带太平洋、北大西洋锋面
-55,浅海长尾鲨,Common thresher shark,Alopias vulpinus,assets/species/055-common-thresher-shark/sheet.png,assets/species/055-common-thresher-shark/poster.webp,5,14,5,0,0,温带与亚热带沿岸外海,南澳海藻床、北大西洋锋面、东大西洋旧港
-56,大青鲨,Blue shark,Prionace glauca,assets/species/056-blue-shark/sheet.png,assets/species/056-blue-shark/poster.webp,5,14,5,0,0,温带与热带外海,热带太平洋、北大西洋锋面、北大西洋中层
-57,欧氏尖吻鲛,Goblin shark,Mitsukurina owstoni,assets/species/057-goblin-shark/sheet.png,assets/species/057-goblin-shark/poster.webp,5,14,5,0,0,深水大陆坡,北太平洋陆坡、印度洋深礁
-58,皇带鱼,Giant oarfish,Regalecus glesne,assets/species/058-giant-oarfish/sheet.png,assets/species/058-giant-oarfish/poster.webp,5,14,5,0,0,远洋中层水域,北太平洋陆坡、北大西洋中层
-59,鹦鹉螺,Chambered nautilus,Nautilus pompilius,assets/species/059-chambered-nautilus/sheet.png,assets/species/059-chambered-nautilus/poster.webp,5,14,5,0,0,热带礁坡深水,印度洋深礁
-60,太平洋蝰鱼,Pacific viperfish,Chauliodus macouni,assets/species/060-pacific-viperfish/sheet.png,assets/species/060-pacific-viperfish/poster.webp,5,14,5,0,0,深海中层,北太平洋陆坡、印度洋深礁
-61,大西洋黑巨口鱼,Black dragonfish,Idiacanthus atlanticus,assets/species/061-black-dragonfish/sheet.png,assets/species/061-black-dragonfish/poster.webp,5,14,5,0,0,热带与亚热带深海,北大西洋中层、深海大陆坡
-62,半裸银斧鱼,Half-naked hatchetfish,Argyropelecus hemigymnus,assets/species/062-half-naked-hatchetfish/sheet.png,assets/species/062-half-naked-hatchetfish/poster.webp,5,14,5,0,0,深海中层,北太平洋陆坡、北大西洋中层、印度洋深礁
-63,斑点灯笼鱼,Spotted lanternfish,Myctophum punctatum,assets/species/063-spotted-lanternfish/sheet.png,assets/species/063-spotted-lanternfish/poster.webp,5,14,5,0,0,远洋中层水域,北大西洋中层
-64,角高体金眼鲷,Common fangtooth,Anoplogaster cornuta,assets/species/064-common-fangtooth/sheet.png,assets/species/064-common-fangtooth/poster.webp,5,14,5,0,0,深海中层至深层,北太平洋陆坡、北大西洋中层、印度洋深礁、深海大陆坡、大西洋中脊热泉
-65,宽咽鱼,Pelican gulper eel,Eurypharynx pelecanoides,assets/species/065-pelican-gulper-eel/sheet.png,assets/species/065-pelican-gulper-eel/poster.webp,5,14,5,0,0,深海中层与深层,深海大陆坡、大西洋中脊热泉
-66,管眼鱼,Barreleye,Macropinna microstoma,assets/species/066-barreleye/sheet.png,assets/species/066-barreleye/poster.webp,5,14,5,0,0,北太平洋深海中层,北太平洋陆坡
-67,吸血鬼乌贼,Vampire squid,Vampyroteuthis infernalis,assets/species/067-vampire-squid/sheet.png,assets/species/067-vampire-squid/poster.webp,5,14,5,0,0,低氧深海水层,北太平洋陆坡、北大西洋中层、印度洋深礁、深海大陆坡
-68,大王乌贼,Giant squid,Architeuthis dux,assets/species/068-giant-squid/sheet.png,assets/species/068-giant-squid/poster.webp,5,14,5,0,0,远洋深水,北太平洋陆坡、北大西洋中层、印度洋深礁、深海大陆坡
-69,大王具足虫,Giant isopod,Bathynomus giganteus,assets/species/069-giant-isopod/sheet.png,assets/species/069-giant-isopod/poster.webp,5,14,5,0,0,深水大陆坡海底,深海大陆坡
-70,铠甲虾,Squat lobster,Munidopsis spp.,assets/species/070-squat-lobster/sheet.png,assets/species/070-squat-lobster/poster.webp,5,14,5,0,0,深水海底与部分热泉区域,深海大陆坡、大西洋中脊热泉
-71,海猪,Sea pig,Scotoplanes spp.,assets/species/071-sea-pig/sheet.png,assets/species/071-sea-pig/poster.webp,5,14,5,0,0,深海软底,深海大陆坡、大西洋中脊热泉
-72,皇帝神仙鱼,Emperor angelfish,Pomacanthus imperator,assets/species/072-emperor-angelfish/sheet.png,assets/species/072-emperor-angelfish/poster.webp,5,14,5,0,0,热带珊瑚礁,印太珊瑚浅礁、红海外礁
-73,斜带锉鳞鲀,Lagoon triggerfish,Rhinecanthus aculeatus,assets/species/073-picasso-triggerfish/sheet.png,assets/species/073-picasso-triggerfish/poster.webp,5,14,5,0,0,浅礁与沙质泻湖,印太珊瑚浅礁、红海外礁
-74,花斑连鳍鱼,Mandarinfish,Synchiropus splendidus,assets/species/074-mandarinfish/sheet.png,assets/species/074-mandarinfish/poster.webp,5,14,5,0,0,热带珊瑚礁底部,印太珊瑚浅礁
-75,波纹唇鱼,Humphead wrasse,Cheilinus undulatus,assets/species/075-humphead-wrasse/sheet.png,assets/species/075-humphead-wrasse/poster.webp,5,14,5,0,0,热带礁坡与泻湖,印太珊瑚浅礁、红海外礁
-76,纵带胡椒鲷,Oriental sweetlips,Plectorhinchus vittatus,assets/species/076-oriental-sweetlips/sheet.png,assets/species/076-oriental-sweetlips/poster.webp,5,14,5,0,0,热带珊瑚礁,印太珊瑚浅礁
-77,日本松球鱼,Japanese pineconefish,Monocentris japonica,assets/species/077-japanese-pineconefish/sheet.png,assets/species/077-japanese-pineconefish/poster.webp,5,14,5,0,0,岩礁洞穴与礁坡,南澳海藻床、日本近海沉船
-78,叶海龙,Leafy seadragon,Phycodurus eques,assets/species/078-leafy-seadragon/sheet.png,assets/species/078-leafy-seadragon/poster.webp,5,14,5,0,0,澳大利亚南部海藻床,南澳海藻床
-79,大西洋狼鱼,Atlantic wolffish,Anarhichas lupus,assets/species/079-atlantic-wolffish/sheet.png,assets/species/079-atlantic-wolffish/poster.webp,5,14,5,0,0,北大西洋冷水岩底,东北大西洋藻林、北极圈陆架
-80,西印度洋矛尾鱼,West Indian Ocean coelacanth,Latimeria chalumnae,assets/species/080-west-indian-ocean-coelacanth/sheet.png,assets/species/080-west-indian-ocean-coelacanth/poster.webp,5,14,5,0,0,深水岩礁与洞穴,印度洋深礁
-81,欧鲽,European plaice,Pleuronectes platessa,assets/species/081-european-plaice/sheet.png,assets/species/081-european-plaice/poster.webp,5,14,5,0,0,温冷水域沙泥底,东北大西洋藻林、东大西洋旧港
-82,欧洲螯龙虾,European lobster,Homarus gammarus,assets/species/082-european-lobster/sheet.png,assets/species/082-european-lobster/poster.webp,5,14,5,0,0,东北大西洋礁底,东北大西洋藻林、东大西洋旧港
-83,雀尾螳螂虾,Peacock mantis shrimp,Odontodactylus scyllarus,assets/species/083-peacock-mantis-shrimp/sheet.png,assets/species/083-peacock-mantis-shrimp/poster.webp,5,14,5,0,0,热带礁区砂石洞穴,印太珊瑚浅礁、红海外礁
-84,芭蕉旗鱼,Indo-Pacific sailfish,Istiophorus platypterus,assets/species/084-indo-pacific-sailfish/sheet.png,assets/species/084-indo-pacific-sailfish/poster.webp,5,14,5,0,0,热带与亚热带外海,热带太平洋
-85,剑鱼,Broadbill swordfish,Xiphias gladius,assets/species/085-swordfish/sheet.png,assets/species/085-swordfish/poster.webp,5,14,5,0,0,温暖外海与深水,热带太平洋、北大西洋锋面、北太平洋陆坡、北大西洋中层
-86,豹纹三齿鲨,Leopard shark,Triakis semifasciata,assets/species/086-leopard-shark/sheet.png,assets/species/086-leopard-shark/poster.webp,5,14,5,0,0,东北太平洋近岸浅水,加州巨藻林
-87,格陵兰睡鲨,Greenland shark,Somniosus microcephalus,assets/species/087-greenland-shark/sheet.png,assets/species/087-greenland-shark/poster.webp,5,14,5,0,0,北极与北大西洋深水,北极圈陆架、北大西洋中层
-88,南极犬牙鱼,Antarctic toothfish,Dissostichus mawsoni,assets/species/088-antarctic-toothfish/sheet.png,assets/species/088-antarctic-toothfish/poster.webp,5,14,5,0,0,南大洋冷水大陆架,南极冰缘
-89,南极磷虾,Antarctic krill,Euphausia superba,assets/species/089-antarctic-krill/sheet.png,assets/species/089-antarctic-krill/poster.webp,5,14,5,0,0,南大洋上层水域,南极冰缘
-90,长吻帆蜥鱼,Longnose lancetfish,Alepisaurus ferox,assets/species/090-longnose-lancetfish/sheet.png,assets/species/090-longnose-lancetfish/poster.webp,5,14,5,0,0,远洋中层水域,北大西洋锋面、北太平洋陆坡、北大西洋中层、印度洋深礁
-91,斑点银鲛,Spotted ratfish,Hydrolagus colliei,assets/species/091-spotted-ratfish/sheet.png,assets/species/091-spotted-ratfish/poster.webp,5,14,5,0,0,东北太平洋大陆架与大陆坡,加州巨藻林、北太平洋陆坡
-92,大西洋足球鮟鱇,Atlantic footballfish,Himantolophus groenlandicus,assets/species/092-atlantic-footballfish/sheet.png,assets/species/092-atlantic-footballfish/poster.webp,5,14,5,0,0,远洋深水,北大西洋中层、深海大陆坡、大西洋中脊热泉
-93,小飞象章鱼,Dumbo octopus,Grimpoteuthis spp.,assets/species/093-dumbo-octopus/sheet.png,assets/species/093-dumbo-octopus/poster.webp,5,14,5,0,0,远洋深水与近底水域,深海大陆坡、大西洋中脊热泉
-94,巨螯蟹,Japanese spider crab,Macrocheira kaempferi,assets/species/094-japanese-spider-crab/sheet.png,assets/species/094-japanese-spider-crab/poster.webp,5,14,5,0,0,日本近海大陆架与大陆坡,日本近海沉船
-95,黑吞噬鱼,Black swallower,Chiasmodon niger,assets/species/095-black-swallower/sheet.png,assets/species/095-black-swallower/poster.webp,5,14,5,0,0,远洋深海,北大西洋中层、深海大陆坡、大西洋中脊热泉
-96,青绿光鳃鱼,Blue-green chromis,Chromis viridis,assets/species/096-blue-green-chromis/sheet.png,assets/species/096-blue-green-chromis/poster.webp,5,14,5,0,0,印度洋和太平洋浅礁,印太珊瑚浅礁、红海外礁
-97,黄尾蓝雀鲷,Yellowtail blue damselfish,Chrysiptera parasema,assets/species/097-yellowtail-blue-damselfish/sheet.png,assets/species/097-yellowtail-blue-damselfish/poster.webp,5,14,5,0,0,西太平洋珊瑚礁,印太珊瑚浅礁
-98,大西洋军曹雀鲷,Sergeant major,Abudefduf saxatilis,assets/species/098-sergeant-major/sheet.png,assets/species/098-sergeant-major/poster.webp,5,14,5,0,0,热带大西洋浅礁,加勒比礁壁、加勒比河口
-99,长棘松鼠鱼,Longspine squirrelfish,Holocentrus rufus,assets/species/099-longspine-squirrelfish/sheet.png,assets/species/099-longspine-squirrelfish/poster.webp,5,14,5,0,0,西大西洋礁洞与沉船,加勒比礁壁、加勒比河口
-100,太平洋沙丁鱼,Pacific sardine,Sardinops sagax,assets/species/100-pacific-sardine/sheet.png,assets/species/100-pacific-sardine/poster.webp,5,14,5,0,0,太平洋沿岸上层水域,加州巨藻林、南澳海藻床、日本近海沉船
-101,加州海猪鱼,Señorita wrasse,Oxyjulis californica,assets/species/101-senorita-wrasse/sheet.png,assets/species/101-senorita-wrasse/poster.webp,5,14,5,0,0,北美西岸岩礁和巨藻林,加州巨藻林
-102,海带鲈,Kelp bass,Paralabrax clathratus,assets/species/102-kelp-bass/sheet.png,assets/species/102-kelp-bass/poster.webp,5,14,5,0,0,加利福尼亚及下加利福尼亚岩礁,加州巨藻林
-103,加州羊头鱼,California sheephead,Semicossyphus pulcher,assets/species/103-california-sheephead/sheet.png,assets/species/103-california-sheephead/poster.webp,5,14,5,0,0,东北太平洋巨藻林与岩礁,加州巨藻林
-104,鲻鱼,Flathead grey mullet,Mugil cephalus,assets/species/104-flathead-grey-mullet/sheet.png,assets/species/104-flathead-grey-mullet/poster.webp,5,14,5,0,0,沿岸浅滩、河口和潟湖,南澳海藻床、印太红树水道、加勒比河口
-105,银大眼鲳,Silver moony,Monodactylus argenteus,assets/species/105-silver-moony/sheet.png,assets/species/105-silver-moony/poster.webp,5,14,5,0,0,印度洋和西太平洋红树林,印太红树水道
-106,射水鱼,Banded archerfish,Toxotes jaculatrix,assets/species/106-banded-archerfish/sheet.png,assets/species/106-banded-archerfish/poster.webp,5,14,5,0,0,印度洋和西太平洋河口,印太红树水道
-107,紫红笛鲷,Mangrove red snapper,Lutjanus argentimaculatus,assets/species/107-mangrove-red-snapper/sheet.png,assets/species/107-mangrove-red-snapper/poster.webp,5,14,5,0,0,印度洋和西太平洋河口与近岸礁区,印太红树水道
-108,极地鳕,Polar cod,Boreogadus saida,assets/species/108-polar-cod/sheet.png,assets/species/108-polar-cod/poster.webp,5,14,5,0,0,北极海冰下方和陆架水域,北极圈陆架
-109,南极银鱼,Antarctic silverfish,Pleuragramma antarcticum,assets/species/109-antarctic-silverfish/sheet.png,assets/species/109-antarctic-silverfish/poster.webp,5,14,5,0,0,南极大陆架水域,南极冰缘
-110,毛鳞鱼,Capelin,Mallotus villosus,assets/species/110-capelin/sheet.png,assets/species/110-capelin/poster.webp,5,14,5,0,0,北大西洋与北太平洋冷水区,北极圈陆架
-111,黑鳍冰鱼,Blackfin icefish,Chaenocephalus aceratus,assets/species/111-blackfin-icefish/sheet.png,assets/species/111-blackfin-icefish/poster.webp,5,14,5,0,0,南大洋岛屿附近的陆架海底,南极冰缘
-112,热带飞鱼,Tropical two-wing flyingfish,Exocoetus volitans,assets/species/112-tropical-flyingfish/sheet.png,assets/species/112-tropical-flyingfish/poster.webp,5,14,5,0,0,热带与亚热带大洋表层,热带太平洋
-113,圆鲹,Mackerel scad,Decapterus macarellus,assets/species/113-mackerel-scad/sheet.png,assets/species/113-mackerel-scad/poster.webp,5,14,5,0,0,温暖的外海与岛屿附近,热带太平洋
-114,舟鰤,Pilot fish,Naucrates ductor,assets/species/114-pilot-fish/sheet.png,assets/species/114-pilot-fish/poster.webp,5,14,5,0,0,热带和亚热带远洋,热带太平洋
-115,长鳍真鲨,Oceanic whitetip shark,Carcharhinus longimanus,assets/species/115-oceanic-whitetip-shark/sheet.png,assets/species/115-oceanic-whitetip-shark/poster.webp,5,14,5,0,0,暖水远洋上层,热带太平洋
-116,透明胸斧鱼,Diaphanous hatchetfish,Sternoptyx diaphana,assets/species/116-diaphanous-hatchetfish/sheet.png,assets/species/116-diaphanous-hatchetfish/poster.webp,5,14,5,0,0,暖水大洋中层,北太平洋陆坡、北大西洋中层、印度洋深礁
-117,深海鼠尾鳕,Abyssal grenadier,Coryphaenoides armatus,assets/species/117-abyssal-grenadier/sheet.png,assets/species/117-abyssal-grenadier/poster.webp,5,14,5,0,0,深海大陆坡与深海平原,深海大陆坡、大西洋中脊热泉
-118,热泉盲虾,Vent shrimp,Rimicaris exoculata,assets/species/118-vent-shrimp/sheet.png,assets/species/118-vent-shrimp/poster.webp,5,14,5,0,0,大西洋中脊热液喷口,大西洋中脊热泉
-119,热泉绵鳚,Hydrothermal vent eelpout,Pachycara thermophilum,assets/species/119-vent-eelpout/sheet.png,assets/species/119-vent-eelpout/poster.webp,5,14,5,0,0,大西洋中脊热泉附近,大西洋中脊热泉
+0,欧洲鳀,European anchovy,Engraulis encrasicolus,assets/species/000-anchovy/sheet.webp,assets/species/000-anchovy/poster.webp,5,14,5,0,0,近岸鱼群,东北大西洋藻林、北大西洋锋面、东大西洋旧港
+1,欧洲沙丁鱼,European sardine,Sardina pilchardus,assets/species/001-sardine/sheet.webp,assets/species/001-sardine/poster.webp,5,14,5,0,0,近岸鱼群,东北大西洋藻林、北大西洋锋面、东大西洋旧港
+2,大西洋鲱,Atlantic herring,Clupea harengus,assets/species/002-herring/sheet.webp,assets/species/002-herring/poster.webp,5,14,5,0,0,冷水鱼群,东北大西洋藻林、北大西洋锋面、北极圈陆架
+3,眼斑双锯鱼,Clownfish,Amphiprion ocellaris,assets/species/003-clownfish/sheet.webp,assets/species/003-clownfish/poster.webp,5,14,5,0,0,热带珊瑚礁,印太珊瑚浅礁
+4,蓝刺尾鱼,Blue tang,Paracanthurus hepatus,assets/species/004-blue-tang/sheet.webp,assets/species/004-blue-tang/poster.webp,5,14,5,0,0,热带珊瑚礁,印太珊瑚浅礁
+5,黄高鳍刺尾鱼,Yellow tang,Zebrasoma flavescens,assets/species/005-yellow-tang/sheet.webp,assets/species/005-yellow-tang/poster.webp,5,14,5,0,0,热带珊瑚礁,印太珊瑚浅礁
+6,镊口鱼,Copperband butterflyfish,Chelmon rostratus,assets/species/006-butterflyfish/sheet.webp,assets/species/006-butterflyfish/poster.webp,5,14,5,0,0,热带珊瑚礁,印太珊瑚浅礁
+7,女王神仙鱼,Queen angelfish,Holacanthus ciliaris,assets/species/007-angelfish/sheet.webp,assets/species/007-angelfish/poster.webp,5,14,5,0,0,热带珊瑚礁,加勒比礁壁
+8,蓑鲉,Red lionfish,Pterois volitans,assets/species/008-lionfish/sheet.webp,assets/species/008-lionfish/poster.webp,5,14,5,0,0,珊瑚礁与沉船,印太珊瑚浅礁、红海外礁、日本近海沉船
+9,虹彩鹦嘴鱼,Rainbow parrotfish,Scarus guacamaia,assets/species/009-parrotfish/sheet.webp,assets/species/009-parrotfish/poster.webp,5,14,5,0,0,热带珊瑚礁,加勒比礁壁、加勒比河口
+10,斑点隆头鱼,Ballan wrasse,Labrus bergylta,assets/species/010-wrasse/sheet.webp,assets/species/010-wrasse/poster.webp,5,14,5,0,0,岩礁与海藻区,东北大西洋藻林、东大西洋旧港
+11,欧洲海鲈,European sea bass,Dicentrarchus labrax,assets/species/011-sea-bass/sheet.webp,assets/species/011-sea-bass/poster.webp,5,14,5,0,0,近岸与河口,东北大西洋藻林、东大西洋旧港
+12,大西洋鲭,Atlantic mackerel,Scomber scombrus,assets/species/012-mackerel/sheet.webp,assets/species/012-mackerel/poster.webp,5,14,5,0,0,温带上层海洋,东北大西洋藻林、北大西洋锋面
+13,红笛鲷,Northern red snapper,Lutjanus campechanus,assets/species/013-red-snapper/sheet.webp,assets/species/013-red-snapper/poster.webp,5,14,5,0,0,近岸礁区,加勒比礁壁、加勒比河口
+14,褐点石斑鱼,Brown-marbled grouper,Epinephelus fuscoguttatus,assets/species/014-grouper/sheet.webp,assets/species/014-grouper/poster.webp,5,14,5,0,0,珊瑚礁与礁洞,印太珊瑚浅礁、红海外礁、日本近海沉船
+15,珍鲹,Giant trevally,Caranx ignobilis,assets/species/015-trevally/sheet.webp,assets/species/015-trevally/poster.webp,5,14,5,0,0,礁区与外海,印太珊瑚浅礁、红海外礁、印太红树水道
+16,鲯鳅,Mahi-mahi,Coryphaena hippurus,assets/species/016-mahi-mahi/sheet.webp,assets/species/016-mahi-mahi/poster.webp,5,14,5,0,0,热带与亚热带外海,热带太平洋、北大西洋锋面
+17,大魣,Great barracuda,Sphyraena barracuda,assets/species/017-barracuda/sheet.webp,assets/species/017-barracuda/poster.webp,5,14,5,0,0,礁区与外海,印太珊瑚浅礁、红海外礁、加勒比礁壁、印太红树水道、加勒比河口
+18,黄鳍金枪鱼,Yellowfin tuna,Thunnus albacares,assets/species/018-yellowfin-tuna/sheet.webp,assets/species/018-yellowfin-tuna/poster.webp,5,14,5,0,0,温暖外海,热带太平洋
+19,大西洋蓝鳍金枪鱼,Atlantic bluefin tuna,Thunnus thynnus,assets/species/019-bluefin-tuna/sheet.webp,assets/species/019-bluefin-tuna/poster.webp,5,14,5,0,0,远洋水域,北大西洋锋面
+20,大西洋鳕,Atlantic cod,Gadus morhua,assets/species/020-cod/sheet.webp,assets/species/020-cod/poster.webp,5,14,5,0,0,冷水大陆架,东北大西洋藻林、北极圈陆架
+21,大西洋鲑,Atlantic salmon,Salmo salar,assets/species/021-salmon/sheet.webp,assets/species/021-salmon/poster.webp,5,14,5,0,0,北大西洋与河流,东北大西洋藻林、北极圈陆架
+22,牙鲆,Olive flounder,Paralichthys olivaceus,assets/species/022-flounder/sheet.webp,assets/species/022-flounder/poster.webp,5,14,5,0,0,近岸海底,日本近海沉船
+23,绿裸胸鳝,Green moray,Gymnothorax funebris,assets/species/023-moray/sheet.webp,assets/species/023-moray/poster.webp,5,14,5,0,0,礁洞与缝隙,加勒比礁壁
+24,黑鳍礁鲨,Blacktip reef shark,Carcharhinus melanopterus,assets/species/024-reef-shark/sheet.webp,assets/species/024-reef-shark/poster.webp,5,14,5,0,0,热带浅礁,印太珊瑚浅礁、红海外礁、印太红树水道
+25,路氏双髻鲨,Scalloped hammerhead,Sphyrna lewini,assets/species/025-hammerhead/sheet.webp,assets/species/025-hammerhead/poster.webp,5,14,5,0,0,热带与温带外海,加勒比礁壁、加勒比河口、北大西洋锋面、日本近海沉船
+26,大白鲨,Great white shark,Carcharodon carcharias,assets/species/026-great-white/sheet.webp,assets/species/026-great-white/poster.webp,5,14,5,0,0,沿岸与外海,加州巨藻林、南澳海藻床、日本近海沉船、东大西洋旧港
+27,鲸鲨,Whale shark,Rhincodon typus,assets/species/027-whale-shark/sheet.webp,assets/species/027-whale-shark/poster.webp,5,14,5,0,0,温暖海洋,红海外礁、热带太平洋
+28,双吻前口蝠鲼,Oceanic manta ray,Mobula birostris,assets/species/028-manta-ray/sheet.webp,assets/species/028-manta-ray/poster.webp,5,14,5,0,0,温暖外海,印太珊瑚浅礁、热带太平洋
+29,绿海龟,Green sea turtle,Chelonia mydas,assets/species/029-sea-turtle/sheet.webp,assets/species/029-sea-turtle/poster.webp,5,14,5,0,0,热带与亚热带海洋,印太珊瑚浅礁、红海外礁、加勒比礁壁、印太红树水道、加勒比河口、日本近海沉船
+30,宽吻海豚,Bottlenose dolphin,Tursiops truncatus,assets/species/030-dolphin/sheet.webp,assets/species/030-dolphin/poster.webp,5,14,5,0,0,沿岸与外海,加勒比礁壁、东北大西洋藻林、加州巨藻林、南澳海藻床、印太红树水道、加勒比河口、热带太平洋、北大西洋锋面、日本近海沉船、东大西洋旧港
+31,虎鲸,Orca,Orcinus orca,assets/species/031-orca/sheet.webp,assets/species/031-orca/poster.webp,5,14,5,0,0,多种海洋环境,北极圈陆架、南极冰缘
+32,座头鲸,Humpback whale,Megaptera novaeangliae,assets/species/032-humpback/sheet.webp,assets/species/032-humpback/poster.webp,5,14,5,0,0,广泛迁徙的海洋,加州巨藻林、南澳海藻床、北大西洋锋面、北极圈陆架、南极冰缘
+33,海月水母,Moon jelly,Aurelia spp.,assets/species/033-jellyfish/sheet.webp,assets/species/033-jellyfish/poster.webp,5,14,5,0,0,近岸与上层海洋,印太珊瑚浅礁、红海外礁、加勒比礁壁、东北大西洋藻林、加州巨藻林、南澳海藻床、印太红树水道、加勒比河口、北大西洋锋面、日本近海沉船、东大西洋旧港、北极圈陆架
+34,莱氏拟乌贼,Bigfin reef squid,Sepioteuthis lessoniana,assets/species/034-squid/sheet.webp,assets/species/034-squid/poster.webp,5,14,5,0,0,温暖近岸水域,印太珊瑚浅礁、南澳海藻床、印太红树水道、日本近海沉船
+35,约氏黑角鮟鱇,Black seadevil,Melanocetus johnsonii,assets/species/035-anglerfish/sheet.webp,assets/species/035-anglerfish/poster.webp,5,14,5,0,0,深海中层,北太平洋陆坡、北大西洋中层、印度洋深礁、深海大陆坡、大西洋中脊热泉
+36,海鲂,John Dory,Zeus faber,assets/species/036-john-dory/sheet.webp,assets/species/036-john-dory/poster.webp,5,14,5,0,0,温带大陆架与近底水域,东北大西洋藻林、南澳海藻床、日本近海沉船、东大西洋旧港
+37,蓝环神仙鱼,Blue-ringed angelfish,Pomacanthus annularis,assets/species/037-blue-ringed-angelfish/sheet.webp,assets/species/037-blue-ringed-angelfish/poster.webp,5,14,5,0,0,热带珊瑚礁,印太珊瑚浅礁
+38,叉鼻鲀（黄色型）,Guineafowl puffer,Arothron meleagris,assets/species/038-yellow-guineafowl-puffer/sheet.webp,assets/species/038-yellow-guineafowl-puffer/poster.webp,5,14,5,7,0,热带礁区,印太珊瑚浅礁、红海外礁
+39,大西洋蓝枪鱼,Atlantic blue marlin,Makaira nigricans,assets/species/039-blue-marlin/sheet.webp,assets/species/039-blue-marlin/poster.webp,5,14,5,0,0,热带与亚热带远洋,北大西洋锋面
+40,地中海银汉鱼,Mediterranean sand smelt,Atherina hepsetus,assets/species/040-sand-smelt/sheet.webp,assets/species/040-sand-smelt/poster.webp,5,14,5,0,0,近岸与河口鱼群,东大西洋旧港
+41,白胸刺尾鱼,Powder blue surgeonfish,Acanthurus leucosternon,assets/species/041-powder-blue-tang/sheet.webp,assets/species/041-powder-blue-tang/poster.webp,5,14,5,0,0,热带珊瑚礁,印太珊瑚浅礁
+42,黄尾高鳍刺尾鱼,Yellowtail purple tang,Zebrasoma xanthurum,assets/species/042-purple-tang/sheet.webp,assets/species/042-purple-tang/poster.webp,5,14,5,0,0,红海与邻近礁区,红海外礁
+43,密斑刺鲀,Spot-fin porcupinefish,Diodon hystrix,assets/species/043-porcupinefish/sheet.webp,assets/species/043-porcupinefish/poster.webp,5,14,5,7,0,热带礁区与洞穴,印太珊瑚浅礁、加勒比礁壁、加勒比河口
+44,角镰鱼,Moorish idol,Zanclus cornutus,assets/species/044-moorish-idol/sheet.webp,assets/species/044-moorish-idol/poster.webp,5,14,5,0,0,热带珊瑚礁,印太珊瑚浅礁、红海外礁
+45,紫金鲈,Royal gramma,Gramma loreto,assets/species/045-royal-gramma/sheet.webp,assets/species/045-royal-gramma/poster.webp,5,14,5,0,0,加勒比礁壁与岩穴,加勒比礁壁
+46,角箱鲀,Longhorn cowfish,Lactoria cornuta,assets/species/046-longhorn-cowfish/sheet.webp,assets/species/046-longhorn-cowfish/poster.webp,5,14,5,0,0,热带沙地与海草床,印太珊瑚浅礁、红海外礁
+47,条纹羊鱼,Striped red mullet,Mullus surmuletus,assets/species/047-red-mullet/sheet.webp,assets/species/047-red-mullet/poster.webp,5,14,5,0,0,温带沙底与岩礁,东北大西洋藻林、东大西洋旧港
+48,蓝鳍鲂鮄,Bluefin gurnard,Chelidonichthys kumu,assets/species/048-bluefin-gurnard/sheet.webp,assets/species/048-bluefin-gurnard/poster.webp,5,14,5,0,0,温带大陆架海底,南澳海藻床、日本近海沉船
+49,长吻海马,Longsnout seahorse,Hippocampus reidi,assets/species/049-longsnout-seahorse/sheet.webp,assets/species/049-longsnout-seahorse/poster.webp,5,14,5,0,0,热带近岸海草与红树林,加勒比礁壁、加勒比河口
+50,普通章鱼,Common octopus,Octopus vulgaris,assets/species/050-common-octopus/sheet.webp,assets/species/050-common-octopus/poster.webp,5,14,5,0,0,温暖海底与岩穴,东北大西洋藻林、东大西洋旧港
+51,欧洲乌贼,Common cuttlefish,Sepia officinalis,assets/species/051-common-cuttlefish/sheet.webp,assets/species/051-common-cuttlefish/poster.webp,5,14,5,0,0,温带近岸海底,东北大西洋藻林、东大西洋旧港
+52,大砗磲,Giant clam,Tridacna gigas,assets/species/052-giant-clam/sheet.webp,assets/species/052-giant-clam/poster.webp,5,14,5,0,5,热带浅礁,印太珊瑚浅礁
+53,蓝指海星,Blue sea star,Linckia laevigata,assets/species/053-blue-sea-star/sheet.webp,assets/species/053-blue-sea-star/poster.webp,5,14,5,0,0,热带浅海礁坪,全海域下落奖励
+54,翻车鱼,Ocean sunfish,Mola mola,assets/species/054-ocean-sunfish/sheet.webp,assets/species/054-ocean-sunfish/poster.webp,5,14,5,0,0,温带与热带远洋,热带太平洋、北大西洋锋面
+55,浅海长尾鲨,Common thresher shark,Alopias vulpinus,assets/species/055-common-thresher-shark/sheet.webp,assets/species/055-common-thresher-shark/poster.webp,5,14,5,0,0,温带与亚热带沿岸外海,南澳海藻床、北大西洋锋面、东大西洋旧港
+56,大青鲨,Blue shark,Prionace glauca,assets/species/056-blue-shark/sheet.webp,assets/species/056-blue-shark/poster.webp,5,14,5,0,0,温带与热带外海,热带太平洋、北大西洋锋面、北大西洋中层
+57,欧氏尖吻鲛,Goblin shark,Mitsukurina owstoni,assets/species/057-goblin-shark/sheet.webp,assets/species/057-goblin-shark/poster.webp,5,14,5,0,0,深水大陆坡,北太平洋陆坡、印度洋深礁
+58,皇带鱼,Giant oarfish,Regalecus glesne,assets/species/058-giant-oarfish/sheet.webp,assets/species/058-giant-oarfish/poster.webp,5,14,5,0,0,远洋中层水域,北太平洋陆坡、北大西洋中层
+59,鹦鹉螺,Chambered nautilus,Nautilus pompilius,assets/species/059-chambered-nautilus/sheet.webp,assets/species/059-chambered-nautilus/poster.webp,5,14,5,0,0,热带礁坡深水,印度洋深礁
+60,太平洋蝰鱼,Pacific viperfish,Chauliodus macouni,assets/species/060-pacific-viperfish/sheet.webp,assets/species/060-pacific-viperfish/poster.webp,5,14,5,0,0,深海中层,北太平洋陆坡、印度洋深礁
+61,大西洋黑巨口鱼,Black dragonfish,Idiacanthus atlanticus,assets/species/061-black-dragonfish/sheet.webp,assets/species/061-black-dragonfish/poster.webp,5,14,5,0,0,热带与亚热带深海,北大西洋中层、深海大陆坡
+62,半裸银斧鱼,Half-naked hatchetfish,Argyropelecus hemigymnus,assets/species/062-half-naked-hatchetfish/sheet.webp,assets/species/062-half-naked-hatchetfish/poster.webp,5,14,5,0,0,深海中层,北太平洋陆坡、北大西洋中层、印度洋深礁
+63,斑点灯笼鱼,Spotted lanternfish,Myctophum punctatum,assets/species/063-spotted-lanternfish/sheet.webp,assets/species/063-spotted-lanternfish/poster.webp,5,14,5,0,0,远洋中层水域,北大西洋中层
+64,角高体金眼鲷,Common fangtooth,Anoplogaster cornuta,assets/species/064-common-fangtooth/sheet.webp,assets/species/064-common-fangtooth/poster.webp,5,14,5,0,0,深海中层至深层,北太平洋陆坡、北大西洋中层、印度洋深礁、深海大陆坡、大西洋中脊热泉
+65,宽咽鱼,Pelican gulper eel,Eurypharynx pelecanoides,assets/species/065-pelican-gulper-eel/sheet.webp,assets/species/065-pelican-gulper-eel/poster.webp,5,14,5,0,0,深海中层与深层,深海大陆坡、大西洋中脊热泉
+66,管眼鱼,Barreleye,Macropinna microstoma,assets/species/066-barreleye/sheet.webp,assets/species/066-barreleye/poster.webp,5,14,5,0,0,北太平洋深海中层,北太平洋陆坡
+67,吸血鬼乌贼,Vampire squid,Vampyroteuthis infernalis,assets/species/067-vampire-squid/sheet.webp,assets/species/067-vampire-squid/poster.webp,5,14,5,0,0,低氧深海水层,北太平洋陆坡、北大西洋中层、印度洋深礁、深海大陆坡
+68,大王乌贼,Giant squid,Architeuthis dux,assets/species/068-giant-squid/sheet.webp,assets/species/068-giant-squid/poster.webp,5,14,5,0,0,远洋深水,北太平洋陆坡、北大西洋中层、印度洋深礁、深海大陆坡
+69,大王具足虫,Giant isopod,Bathynomus giganteus,assets/species/069-giant-isopod/sheet.webp,assets/species/069-giant-isopod/poster.webp,5,14,5,0,0,深水大陆坡海底,深海大陆坡
+70,铠甲虾,Squat lobster,Munidopsis spp.,assets/species/070-squat-lobster/sheet.webp,assets/species/070-squat-lobster/poster.webp,5,14,5,0,0,深水海底与部分热泉区域,深海大陆坡、大西洋中脊热泉
+71,海猪,Sea pig,Scotoplanes spp.,assets/species/071-sea-pig/sheet.webp,assets/species/071-sea-pig/poster.webp,5,14,5,0,0,深海软底,深海大陆坡、大西洋中脊热泉
+72,皇帝神仙鱼,Emperor angelfish,Pomacanthus imperator,assets/species/072-emperor-angelfish/sheet.webp,assets/species/072-emperor-angelfish/poster.webp,5,14,5,0,0,热带珊瑚礁,印太珊瑚浅礁、红海外礁
+73,斜带锉鳞鲀,Lagoon triggerfish,Rhinecanthus aculeatus,assets/species/073-picasso-triggerfish/sheet.webp,assets/species/073-picasso-triggerfish/poster.webp,5,14,5,0,0,浅礁与沙质泻湖,印太珊瑚浅礁、红海外礁
+74,花斑连鳍鱼,Mandarinfish,Synchiropus splendidus,assets/species/074-mandarinfish/sheet.webp,assets/species/074-mandarinfish/poster.webp,5,14,5,0,0,热带珊瑚礁底部,印太珊瑚浅礁
+75,波纹唇鱼,Humphead wrasse,Cheilinus undulatus,assets/species/075-humphead-wrasse/sheet.webp,assets/species/075-humphead-wrasse/poster.webp,5,14,5,0,0,热带礁坡与泻湖,印太珊瑚浅礁、红海外礁
+76,纵带胡椒鲷,Oriental sweetlips,Plectorhinchus vittatus,assets/species/076-oriental-sweetlips/sheet.webp,assets/species/076-oriental-sweetlips/poster.webp,5,14,5,0,0,热带珊瑚礁,印太珊瑚浅礁
+77,日本松球鱼,Japanese pineconefish,Monocentris japonica,assets/species/077-japanese-pineconefish/sheet.webp,assets/species/077-japanese-pineconefish/poster.webp,5,14,5,0,0,岩礁洞穴与礁坡,南澳海藻床、日本近海沉船
+78,叶海龙,Leafy seadragon,Phycodurus eques,assets/species/078-leafy-seadragon/sheet.webp,assets/species/078-leafy-seadragon/poster.webp,5,14,5,0,0,澳大利亚南部海藻床,南澳海藻床
+79,大西洋狼鱼,Atlantic wolffish,Anarhichas lupus,assets/species/079-atlantic-wolffish/sheet.webp,assets/species/079-atlantic-wolffish/poster.webp,5,14,5,0,0,北大西洋冷水岩底,东北大西洋藻林、北极圈陆架
+80,西印度洋矛尾鱼,West Indian Ocean coelacanth,Latimeria chalumnae,assets/species/080-west-indian-ocean-coelacanth/sheet.webp,assets/species/080-west-indian-ocean-coelacanth/poster.webp,5,14,5,0,0,深水岩礁与洞穴,印度洋深礁
+81,欧鲽,European plaice,Pleuronectes platessa,assets/species/081-european-plaice/sheet.webp,assets/species/081-european-plaice/poster.webp,5,14,5,0,0,温冷水域沙泥底,东北大西洋藻林、东大西洋旧港
+82,欧洲螯龙虾,European lobster,Homarus gammarus,assets/species/082-european-lobster/sheet.webp,assets/species/082-european-lobster/poster.webp,5,14,5,0,0,东北大西洋礁底,东北大西洋藻林、东大西洋旧港
+83,雀尾螳螂虾,Peacock mantis shrimp,Odontodactylus scyllarus,assets/species/083-peacock-mantis-shrimp/sheet.webp,assets/species/083-peacock-mantis-shrimp/poster.webp,5,14,5,0,0,热带礁区砂石洞穴,印太珊瑚浅礁、红海外礁
+84,芭蕉旗鱼,Indo-Pacific sailfish,Istiophorus platypterus,assets/species/084-indo-pacific-sailfish/sheet.webp,assets/species/084-indo-pacific-sailfish/poster.webp,5,14,5,0,0,热带与亚热带外海,热带太平洋
+85,剑鱼,Broadbill swordfish,Xiphias gladius,assets/species/085-swordfish/sheet.webp,assets/species/085-swordfish/poster.webp,5,14,5,0,0,温暖外海与深水,热带太平洋、北大西洋锋面、北太平洋陆坡、北大西洋中层
+86,豹纹三齿鲨,Leopard shark,Triakis semifasciata,assets/species/086-leopard-shark/sheet.webp,assets/species/086-leopard-shark/poster.webp,5,14,5,0,0,东北太平洋近岸浅水,加州巨藻林
+87,格陵兰睡鲨,Greenland shark,Somniosus microcephalus,assets/species/087-greenland-shark/sheet.webp,assets/species/087-greenland-shark/poster.webp,5,14,5,0,0,北极与北大西洋深水,北极圈陆架、北大西洋中层
+88,南极犬牙鱼,Antarctic toothfish,Dissostichus mawsoni,assets/species/088-antarctic-toothfish/sheet.webp,assets/species/088-antarctic-toothfish/poster.webp,5,14,5,0,0,南大洋冷水大陆架,南极冰缘
+89,南极磷虾,Antarctic krill,Euphausia superba,assets/species/089-antarctic-krill/sheet.webp,assets/species/089-antarctic-krill/poster.webp,5,14,5,0,0,南大洋上层水域,南极冰缘
+90,长吻帆蜥鱼,Longnose lancetfish,Alepisaurus ferox,assets/species/090-longnose-lancetfish/sheet.webp,assets/species/090-longnose-lancetfish/poster.webp,5,14,5,0,0,远洋中层水域,北大西洋锋面、北太平洋陆坡、北大西洋中层、印度洋深礁
+91,斑点银鲛,Spotted ratfish,Hydrolagus colliei,assets/species/091-spotted-ratfish/sheet.webp,assets/species/091-spotted-ratfish/poster.webp,5,14,5,0,0,东北太平洋大陆架与大陆坡,加州巨藻林、北太平洋陆坡
+92,大西洋足球鮟鱇,Atlantic footballfish,Himantolophus groenlandicus,assets/species/092-atlantic-footballfish/sheet.webp,assets/species/092-atlantic-footballfish/poster.webp,5,14,5,0,0,远洋深水,北大西洋中层、深海大陆坡、大西洋中脊热泉
+93,小飞象章鱼,Dumbo octopus,Grimpoteuthis spp.,assets/species/093-dumbo-octopus/sheet.webp,assets/species/093-dumbo-octopus/poster.webp,5,14,5,0,0,远洋深水与近底水域,深海大陆坡、大西洋中脊热泉
+94,巨螯蟹,Japanese spider crab,Macrocheira kaempferi,assets/species/094-japanese-spider-crab/sheet.webp,assets/species/094-japanese-spider-crab/poster.webp,5,14,5,0,0,日本近海大陆架与大陆坡,日本近海沉船
+95,黑吞噬鱼,Black swallower,Chiasmodon niger,assets/species/095-black-swallower/sheet.webp,assets/species/095-black-swallower/poster.webp,5,14,5,0,0,远洋深海,北大西洋中层、深海大陆坡、大西洋中脊热泉
+96,青绿光鳃鱼,Blue-green chromis,Chromis viridis,assets/species/096-blue-green-chromis/sheet.webp,assets/species/096-blue-green-chromis/poster.webp,5,14,5,0,0,印度洋和太平洋浅礁,印太珊瑚浅礁、红海外礁
+97,黄尾蓝雀鲷,Yellowtail blue damselfish,Chrysiptera parasema,assets/species/097-yellowtail-blue-damselfish/sheet.webp,assets/species/097-yellowtail-blue-damselfish/poster.webp,5,14,5,0,0,西太平洋珊瑚礁,印太珊瑚浅礁
+98,大西洋军曹雀鲷,Sergeant major,Abudefduf saxatilis,assets/species/098-sergeant-major/sheet.webp,assets/species/098-sergeant-major/poster.webp,5,14,5,0,0,热带大西洋浅礁,加勒比礁壁、加勒比河口
+99,长棘松鼠鱼,Longspine squirrelfish,Holocentrus rufus,assets/species/099-longspine-squirrelfish/sheet.webp,assets/species/099-longspine-squirrelfish/poster.webp,5,14,5,0,0,西大西洋礁洞与沉船,加勒比礁壁、加勒比河口
+100,太平洋沙丁鱼,Pacific sardine,Sardinops sagax,assets/species/100-pacific-sardine/sheet.webp,assets/species/100-pacific-sardine/poster.webp,5,14,5,0,0,太平洋沿岸上层水域,加州巨藻林、南澳海藻床、日本近海沉船
+101,加州海猪鱼,Señorita wrasse,Oxyjulis californica,assets/species/101-senorita-wrasse/sheet.webp,assets/species/101-senorita-wrasse/poster.webp,5,14,5,0,0,北美西岸岩礁和巨藻林,加州巨藻林
+102,海带鲈,Kelp bass,Paralabrax clathratus,assets/species/102-kelp-bass/sheet.webp,assets/species/102-kelp-bass/poster.webp,5,14,5,0,0,加利福尼亚及下加利福尼亚岩礁,加州巨藻林
+103,加州羊头鱼,California sheephead,Semicossyphus pulcher,assets/species/103-california-sheephead/sheet.webp,assets/species/103-california-sheephead/poster.webp,5,14,5,0,0,东北太平洋巨藻林与岩礁,加州巨藻林
+104,鲻鱼,Flathead grey mullet,Mugil cephalus,assets/species/104-flathead-grey-mullet/sheet.webp,assets/species/104-flathead-grey-mullet/poster.webp,5,14,5,0,0,沿岸浅滩、河口和潟湖,南澳海藻床、印太红树水道、加勒比河口
+105,银大眼鲳,Silver moony,Monodactylus argenteus,assets/species/105-silver-moony/sheet.webp,assets/species/105-silver-moony/poster.webp,5,14,5,0,0,印度洋和西太平洋红树林,印太红树水道
+106,射水鱼,Banded archerfish,Toxotes jaculatrix,assets/species/106-banded-archerfish/sheet.webp,assets/species/106-banded-archerfish/poster.webp,5,14,5,0,0,印度洋和西太平洋河口,印太红树水道
+107,紫红笛鲷,Mangrove red snapper,Lutjanus argentimaculatus,assets/species/107-mangrove-red-snapper/sheet.webp,assets/species/107-mangrove-red-snapper/poster.webp,5,14,5,0,0,印度洋和西太平洋河口与近岸礁区,印太红树水道
+108,极地鳕,Polar cod,Boreogadus saida,assets/species/108-polar-cod/sheet.webp,assets/species/108-polar-cod/poster.webp,5,14,5,0,0,北极海冰下方和陆架水域,北极圈陆架
+109,南极银鱼,Antarctic silverfish,Pleuragramma antarcticum,assets/species/109-antarctic-silverfish/sheet.webp,assets/species/109-antarctic-silverfish/poster.webp,5,14,5,0,0,南极大陆架水域,南极冰缘
+110,毛鳞鱼,Capelin,Mallotus villosus,assets/species/110-capelin/sheet.webp,assets/species/110-capelin/poster.webp,5,14,5,0,0,北大西洋与北太平洋冷水区,北极圈陆架
+111,黑鳍冰鱼,Blackfin icefish,Chaenocephalus aceratus,assets/species/111-blackfin-icefish/sheet.webp,assets/species/111-blackfin-icefish/poster.webp,5,14,5,0,0,南大洋岛屿附近的陆架海底,南极冰缘
+112,热带飞鱼,Tropical two-wing flyingfish,Exocoetus volitans,assets/species/112-tropical-flyingfish/sheet.webp,assets/species/112-tropical-flyingfish/poster.webp,5,14,5,0,0,热带与亚热带大洋表层,热带太平洋
+113,圆鲹,Mackerel scad,Decapterus macarellus,assets/species/113-mackerel-scad/sheet.webp,assets/species/113-mackerel-scad/poster.webp,5,14,5,0,0,温暖的外海与岛屿附近,热带太平洋
+114,舟鰤,Pilot fish,Naucrates ductor,assets/species/114-pilot-fish/sheet.webp,assets/species/114-pilot-fish/poster.webp,5,14,5,0,0,热带和亚热带远洋,热带太平洋
+115,长鳍真鲨,Oceanic whitetip shark,Carcharhinus longimanus,assets/species/115-oceanic-whitetip-shark/sheet.webp,assets/species/115-oceanic-whitetip-shark/poster.webp,5,14,5,0,0,暖水远洋上层,热带太平洋
+116,透明胸斧鱼,Diaphanous hatchetfish,Sternoptyx diaphana,assets/species/116-diaphanous-hatchetfish/sheet.webp,assets/species/116-diaphanous-hatchetfish/poster.webp,5,14,5,0,0,暖水大洋中层,北太平洋陆坡、北大西洋中层、印度洋深礁
+117,深海鼠尾鳕,Abyssal grenadier,Coryphaenoides armatus,assets/species/117-abyssal-grenadier/sheet.webp,assets/species/117-abyssal-grenadier/poster.webp,5,14,5,0,0,深海大陆坡与深海平原,深海大陆坡、大西洋中脊热泉
+118,热泉盲虾,Vent shrimp,Rimicaris exoculata,assets/species/118-vent-shrimp/sheet.webp,assets/species/118-vent-shrimp/poster.webp,5,14,5,0,0,大西洋中脊热液喷口,大西洋中脊热泉
+119,热泉绵鳚,Hydrothermal vent eelpout,Pachycara thermophilum,assets/species/119-vent-eelpout/sheet.webp,assets/species/119-vent-eelpout/poster.webp,5,14,5,0,0,大西洋中脊热泉附近,大西洋中脊热泉
