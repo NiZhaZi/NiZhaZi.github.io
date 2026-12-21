@@ -313,6 +313,7 @@ window.OceanLocale = (() => {
     "8 秒内得分翻倍": "Double points for 8 seconds",
     "8 秒内得分翻倍 · 成长加速": "Double points and faster growth for 8 seconds",
     "−1 生命": "−1 life",
+    "即将重新入水": "Diving back in",
     "黑珍珠": "Black pearl",
     "白珍珠": "White pearl",
     "冲刺充满": "Dash refilled",

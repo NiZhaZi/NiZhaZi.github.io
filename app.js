@@ -14,7 +14,30 @@
   C.restore(save);
   const stageNumber=id=>String(id+1).padStart(2,'0');
   const stageName=l=>tr('第 ')+stageNumber(l.id)+tr(' 关 · ')+l.title;
-  function persist(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch{if(storageAvailable)notice(tr('浏览器暂不能保存进度，本次仍可正常游玩。'));storageAvailable=false;}}
+  let discoveryTimer=null,latestDiscovery=null;
+  function persist(){
+    if(discoveryTimer!==null){clearTimeout(discoveryTimer);discoveryTimer=null}
+    try{localStorage.setItem(KEY,JSON.stringify(save))}catch{if(storageAvailable)notice(tr('浏览器暂不能保存进度，本次仍可正常游玩。'));storageAvailable=false;}}
+  // Several nearby fish can enter the field guide on the same tick.
+  // Record them synchronously in memory, then save and present the batch once.
+  function discover(id){
+    if(save.seen.includes(id))return;
+    save.seen.push(id);
+    if(g.state==='playing')latestDiscovery=id;
+    if(discoveryTimer!==null)return;
+    discoveryTimer=setTimeout(()=>{
+      persist();
+      const last=latestDiscovery;latestDiscovery=null;
+      if(last===null||g.state!=='playing')return;
+      clearTimeout(encounterTimer);
+      const toast=$('encounterToast');
+      toast.innerHTML='<span>✧</span><div><small>NEW DISCOVERY</small>'+D.species[last].name+'</div>';
+      toast.classList.remove('hidden');
+      encounterTimer=setTimeout(()=>toast.classList.add('hidden'),2600);
+    },160);
+  }
+  function flushDiscoveries(){if(discoveryTimer!==null)persist()}
+  window.addEventListener('pagehide',flushDiscoveries);
   const r=new OceanRender.Renderer($('ocean')),sound=new OceanEngine.AudioEngine();
   const zoneChoice=D.maps.map(()=>0);
   const localMap=()=>D.atZone(mapChoice,zoneChoice[mapChoice]);
@@ -24,6 +47,7 @@
   r.quality=save.settings.quality;r.labels=save.settings.labels;r.reduced=save.settings.reduced;r.resize();sound.configure(save.settings);
   const g=new OceanEngine.Game(r,sound,{
     onStart(){
+      latestDiscovery=null;
       $('tutorialMode').textContent=g.free?tr('无敌探索 · 光圈标记着你的鱼'):tr('光圈标记着你的鱼');
       $('tutorialGoal').textContent=g.free?tr('已是最大形态，水母会致晕，河豚会弹开'):tr('用嘴吞食小鱼，填满成长条即可过关');
       $('dangerHint').textContent=g.free?tr('河豚会弹开，角色不会死亡'):tr('避开大鱼嘴和闭合的砗磲');
@@ -33,8 +57,23 @@
       $('tutorial').classList.toggle('hidden',!g.free);
       updateHUD(true);
     },
+    onApproach(returning){
+      if(!returning)$('tutorial').classList.remove('hidden');
+    },
+    onRespawn(){
+      latestDiscovery=null;
+      $('tutorial').classList.add('hidden');$('encounterToast').classList.add('hidden');
+      clearTimeout(toastTimer);
+      const toast=$('gameToast'),timer=document.createElement('small');
+      timer.setAttribute('aria-hidden','true');
+      toast.replaceChildren(tr('即将重新入水'),timer);
+      showRespawnTime(g.respawnWait);toast.classList.add('show');
+      updateHUD(true);
+    },
+    onRespawnTick:showRespawnTime,
     onLanded(){
-      $('tutorial').classList.remove('hidden');updateHUD(true);
+      // The HUD was populated on entry. Only the two ability states change.
+      updateAbilities(g.p);lastUI=performance.now();
     },
     onClear(){
       $('hud').classList.add('clearing');
@@ -43,11 +82,18 @@
     },
     onFanfare(){$('clearTitle').classList.remove('hidden')},
     onToast:gameToast,
-    onEncounter(id){if(!save.seen.includes(id)){save.seen.push(id);persist();clearTimeout(encounterTimer);const s=D.species[id];$('encounterToast').innerHTML='<span>✧</span><div><small>NEW DISCOVERY</small>'+s.name+'</div>';$('encounterToast').classList.remove('hidden');encounterTimer=setTimeout(()=>$('encounterToast').classList.add('hidden'),2600);}},
+    onEncounter:discover,
     onPause:showPause,
     onFinish:showResult,
     onUpdate(){updateHUD()}
   });
+  function showRespawnTime(seconds){
+    const toast=$('gameToast');
+    if(seconds<=0){toast.classList.remove('show');return}
+    const timer=toast.querySelector('small');
+    const text=(Math.ceil(seconds*10-1e-8)/10).toFixed(1)+' '+tr('秒');
+    if(timer&&timer.textContent!==text)timer.textContent=text;
+  }
   function applySound(){sound.configure(save.settings);$('soundBtn').classList.toggle('muted',!sound.enabled);$('soundBtn').textContent=sound.enabled?'♫':'♪';$('soundBtn').setAttribute('aria-label',sound.enabled?tr('关闭声音'):tr('开启声音'));}
   function notice(text){clearTimeout(noticeTimer);$('notice').textContent=text;$('notice').classList.add('show');noticeTimer=setTimeout(()=>$('notice').classList.remove('show'),3200)}
   function gameToast(title,sub=''){clearTimeout(toastTimer);$('gameToast').textContent=title;if(sub){const small=document.createElement('small');small.textContent=sub;$('gameToast').appendChild(small)}$('gameToast').classList.add('show');toastTimer=setTimeout(()=>$('gameToast').classList.remove('show'),2400)}
@@ -60,7 +106,7 @@
     if(g.phase==='clearing')return;
     if(g.active||g.state==='paused')recordRun(false);
     if(loadingStage){stageLoad++;loadingStage=false;$('loading').classList.add('hidden');}
-    r.mapSheets?.clear();if(g.state!=='idle')g.stop();view=next;closeDialog();sound.showMenu(mapChoice);$('header').classList.remove('hidden');$('menus').classList.remove('hidden');$('hud').classList.add('hidden');$('shade').classList.remove('playing');$('shade').classList.toggle('subpage',next!=='home');
+    r.releaseMap();if(g.state!=='idle')g.stop();view=next;closeDialog();sound.showMenu(mapChoice);$('header').classList.remove('hidden');$('menus').classList.remove('hidden');$('hud').classList.add('hidden');$('shade').classList.remove('playing');$('shade').classList.toggle('subpage',next!=='home');
     document.querySelectorAll('.view').forEach(el=>el.classList.toggle('active',el.id===next));document.querySelectorAll('.nav').forEach(el=>el.classList.toggle('active',el.dataset.view===next));
     history.replaceState(null,'','#'+(next==='codex'&&filter==='new'?'jaws':next));
     if(next==='scenes')renderScenes();if(next==='worlds')renderWorlds();if(next==='codex')renderCodex();if(next==='home')updateHome();
@@ -348,6 +394,10 @@
   }
   sound.onChange=refreshAudioUI;
   function showAbout(){openDialog(tr('<button class="dialog-close" aria-label="关闭">×</button><div class="eyebrow">OCEAN FEAST · NATURE EDITION</div><h2 id="dialogTitle">关于这片海</h2><p>一款致敬《Feeding Frenzy》一代核心玩法的原创浏览器游戏。吞食小鱼、躲避大鱼，经历三段成长，按顺序通过 8 个海域的 48 道关卡。已通关的关卡可重玩。无敌探索可任选海域，始终保持最大形态，不限时、不会死亡，也不改变闯关进度。</p><p>120 种生物使用 AI 生成的写实自然史插画，参考真实生物的体形、鳞片和鳍部。8 个海域细分为 19 处栖息地。按水温、深度和地理分区安排生物，体型与捕食关系保留街机玩法的调整。</p><p>鲸鲨、座头鲸、宽吻海豚、海龟、翻车鱼、皇带鱼、吸血鬼乌贼及部分海底生物为安全环境生物。蓑鲉恢复为按相对体型可吞食的经典鱼类；触碰水母只会眩晕 1.5 秒，期间无法移动、进食或使用技能。砗磲固定在礁底，开口可能产出白珍珠（250 分）或黑珍珠（1,000 分），预警后合拢会吞食附近的 NPC 和闯关中的玩家。两种河豚接近较大鱼时鼓胀，接触会弹开，不直接扣生命。NPC 大鱼也会用嘴捕食小鱼，优先分散对玩家的追击。从上方落下的海星每颗 500 分，用嘴接住即可。右键吸食会把附近可吞食的鱼拉到嘴边。蓝色气泡恢复冲刺并在闯关中增加 8 秒。</p><p>图鉴的“一代经典原型”筛选，将原版鱼类类别映射为真实生物参照，并不表示原作逐一指定了这些物种。可在海域页选择神仙鱼、蓑鲉、鮟鱇、海鲂或虎鲸作为主角。</p><p>每种生物都有独立动作素材。菜单和八个海域使用五首经典配乐，也可切回三首原创配乐。声音设置里可切换音效，试听导入的 43 段 Xbox 360 音效，也可替换本机音频。</p><div class="divider"></div><div class="eyebrow">继续了解真实海洋</div><div class="about-links"><a href="https://australian.museum/learn/animals/fishes/john-dory-zeus-faber/" target="_blank" rel="noopener">澳大利亚博物馆 · 海鲂</a><a href="https://www.mbari.org/education/animals-of-the-deep/" target="_blank" rel="noopener">MBARI · 深海生物</a><a href="https://www.montereybayaquarium.org/visit/exhibits/open-sea/" target="_blank" rel="noopener">蒙特雷湾水族馆 · 外海</a><a href="https://www.montereybayaquarium.org/visit/exhibits/kelp-forest" target="_blank" rel="noopener">海带森林</a><a href="https://www.montereybayaquarium.org/animals-the-ocean/animals-a-to-z/moon-jelly" target="_blank" rel="noopener">海月水母</a></div><p class="page-footnote">原创美术与程序 · 非官方作品 · 浏览器本地存档</p>'))}
+  function updateAbilities(p){
+    $('dashBtn').disabled=g.state!=='playing'||p.dizzy>0||p.stun>0||p.dashCooldown>0||p.energy<28;
+    $('suckBtn').disabled=g.state!=='playing'||p.dizzy>0||g.suckCooldown>0;
+  }
   function updateHUD(force=false){
     const now=performance.now();if(!force&&now-lastUI<75)return;lastUI=now;const p=g.p;if(!p)return;
     $('hudScore').textContent=String(Math.round(g.score)).padStart(6,'0');
@@ -363,8 +413,7 @@
     $('growthHint').textContent=p.dizzy>0?tr('水母眩晕 · 暂时无法行动'):g.free?tr('用嘴接住海星 +500 分'):[tr('用嘴接触小鱼，逐渐长大'),tr('现在可以捕食中型鱼'),tr('填满成长条即可过关')][stage];
     $('eatenCount').textContent=g.eaten+tr(' 条');
     $('dashEnergy').style.width=p.energy+'%';$('suckEnergy').style.width=((1-g.suckCooldown/8)*100)+'%';
-    $('dashBtn').disabled=g.state!=='playing'||p.dizzy>0||p.stun>0||p.dashCooldown>0||p.energy<28;
-    $('suckBtn').disabled=g.state!=='playing'||p.dizzy>0||g.suckCooldown>0;
+    updateAbilities(p);
     $('comboBox').classList.toggle('hidden',g.chain<3&&p.frenzy===0);$('comboNum').textContent=p.frenzy>0?'FRENZY':'×'+Math.min(5,1+Math.floor(g.chain/5));$('comboNum').style.fontSize=p.frenzy>0?'25px':'';$('comboText').textContent=p.frenzy>0?tr('吞食狂潮 · ')+Math.ceil(p.frenzy)+tr(' 秒'):g.chain+tr(' 连吃 · 得分倍率');$('comboFill').style.width=(p.frenzy>0?p.frenzy/8:g.chainTime/2.8)*100+'%';
     if(g.elapsed>12)$('tutorial').classList.add('hidden');
   }
@@ -387,16 +436,17 @@
   // Mouse actions fire once per button press, including when both buttons
   // are used together. Touch/pen dragging is steering only.
   $('ocean').addEventListener('mousedown',e=>{
-    if(g.state!=='playing'||e.sourceCapabilities?.firesTouchEvents||![0,2].includes(e.button))return;
+    if(!g.acceptsSteering||e.sourceCapabilities?.firesTouchEvents||![0,2].includes(e.button))return;
     e.preventDefault();sound.unlock();g.mouse=worldPoint(e);
+    if(g.state!=='playing')return;
     if(e.button===0)g.dash(g.mouse);else g.suck();
   });
   $('ocean').addEventListener('pointerdown',e=>{
-    if(g.state!=='playing'||e.pointerType==='mouse')return;
+    if(!g.acceptsSteering||e.pointerType==='mouse')return;
     e.preventDefault();sound.unlock();g.mouse=worldPoint(e);
     $('ocean').setPointerCapture?.(e.pointerId);
   });
-  $('ocean').addEventListener('pointermove',e=>{if(g.state==='playing'&&(e.pointerType==='mouse'||e.buttons))g.mouse=worldPoint(e)});
+  $('ocean').addEventListener('pointermove',e=>{if(g.acceptsSteering&&(e.pointerType==='mouse'||e.buttons))g.mouse=worldPoint(e)});
   $('ocean').addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')g.mouse=null});$('ocean').addEventListener('pointercancel',()=>g.mouse=null);
   $('ocean').addEventListener('contextmenu',e=>e.preventDefault());
   window.addEventListener('keydown',e=>{
@@ -406,13 +456,18 @@
     const key=e.key.length===1?e.key.toLowerCase():e.key;
     if(key==='Escape'||key==='p'){if(e.repeat)return;e.preventDefault();if(g.active)g.pause();else if(!$('dialogBackdrop').classList.contains('hidden'))dialogClose();return;}
     if(key==='m'){if(e.repeat)return;save.settings.sound=!save.settings.sound;sound.unlock();applySound();persist();return;}
-    if(g.state!=='playing')return;
-    if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','w','a','s','d',' ','e'].includes(key)){e.preventDefault();sound.unlock();if(key===' '&&!e.repeat)g.dash();else if(key==='e'&&!e.repeat)g.suck();else g.keys.add(key)}
+    if(!g.acceptsSteering)return;
+    if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','w','a','s','d'].includes(key)){
+      e.preventDefault();g.keys.add(key);
+    }else if(key===' '||key==='e'){
+      e.preventDefault();
+      if(g.state==='playing'&&!e.repeat){if(key===' ')g.dash();else g.suck()}
+    }
   });
   window.addEventListener('keyup',e=>g.keys.delete(e.key.length===1?e.key.toLowerCase():e.key));
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){sound.stopPreview();g.pause()}sound.syncMusic()});window.addEventListener('blur',()=>{if(g.active)g.pause()});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){flushDiscoveries();sound.stopPreview();g.pause()}sound.syncMusic()});window.addEventListener('blur',()=>{if(g.active)g.pause()});
   window.addEventListener('hashchange',()=>{const route=location.hash.slice(1);if(route==='codex')filter='all';if(['home','worlds','scenes','codex','jaws'].includes(route))showView(route)});
-  let last=performance.now(),time=0;function frame(now){const dt=Math.min(.04,(now-last)/1000);last=now;time+=dt;if(r.ready){if(view==='play'&&g.p){g.update(dt);r.game(g,g.sceneTime)}else r.ambient(mapChoice,time,view==='home',zoneChoice[mapChoice])}if(activePreview&&now>=activePreview.next){activePreview.next=now+1000/30;activePreview.advance(now);}
+  let last=performance.now(),time=0;function frame(now){const dt=Math.max(0,(now-last)/1000);last=now;time+=Math.min(.04,dt);if(r.ready){if(view==='play'&&g.p){g.update(dt);r.game(g,g.sceneTime)}else r.ambient(mapChoice,time,view==='home',zoneChoice[mapChoice])}if(activePreview&&now>=activePreview.next){activePreview.next=now+1000/30;activePreview.advance(now);}
     requestAnimationFrame(frame)}requestAnimationFrame(frame);
   async function init(){try{sound.restore();await r.load((n,total)=>$('loadProgress').textContent=tr('已准备 ')+n+' / '+total+tr(' 份海洋素材'));buildRail();applySound();showView(location.hash.slice(1)||'home');$('loading').style.opacity='0';setTimeout(()=>{if(!loadingStage)$('loading').classList.add('hidden')},500);if(!storageAvailable)notice(tr('浏览器存储不可用，进度暂不能保留。'));}catch(err){$('loadProgress').textContent=err.message+tr('，请刷新重试。');const b=document.createElement('button');b.className='button primary';b.textContent=tr('重新加载');b.onclick=()=>location.reload();$('loading').appendChild(b);console.error(err)}}
   OceanOffline.install();

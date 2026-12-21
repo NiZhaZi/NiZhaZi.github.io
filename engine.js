@@ -5,6 +5,7 @@ window.OceanEngine = (() => {
   const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[(Math.random()*a.length)|0];
   const sizeAt=OceanData.heroSpan;
   const stingDuration=1.5;
+  const respawnDelay=2.5;
   class Game {
     constructor(renderer,audio,events={}){this.r=renderer;this.audio=audio;this.events=events;this.state='idle';this.keys=new Set();this.mouse=null;this.touch=false;this.fish=[];this.ambient=[];this.particles=[];this.pickups=[];}
     start(levelId,mode='classic',playerId){
@@ -16,7 +17,10 @@ window.OceanEngine = (() => {
       for(let i=0;i<this.level.density;i++)this.spawnFish(true,i<this.level.threats?'predator':i<this.level.threats+12?'small':undefined);
       for(const id of [38,43])if([...this.map.medium,...this.map.large].includes(id)&&!this.fish.some(f=>f.id===id))this.spawnFish(true,this.map.medium.includes(id)?'medium':'large',id);
       for(let i=0;i<2;i++)this.spawnAmbient(true);
-      this.clams=E.makeClams(this);this.beginEntry();
+      this.clams=E.makeClams(this);
+      this.entryTimeTotal=0;this.clearTime=0;this.winVoice=null;this.result=null;
+      this.exitDuration=this.r.reduced?.6:1.28;
+      this.beginEntry();
       this.audio.scene(this.map.id,true);this.audio.cue(this.free?'playerSpawn':'stageIntro');this.events.onStart?.(this);this.encounter(chosen);this.events.onToast?.(OceanData.species[chosen].name,this.free?this.map.region+tr(' · 最大形态 · 不限时'):tr('第 ')+(this.level.id+1)+tr(' 关 · ')+this.map.region);
     }
     get free(){return this.mode==='explore'}
@@ -108,7 +112,7 @@ window.OceanEngine = (() => {
       // or a turn can no longer make an entrained fish miss its destination.
       a.age=Math.min(a.duration,a.age+dt);
       const left=(1-a.age/a.duration)**1.35;
-      OceanMotion.jaw(f,dt,false,this.elapsed);
+      OceanMotion.jaw(f,dt,false,this.sceneTime);
       const mouth=G.mouth(this.p),body=G.body(f);
       f.x+=mouth.x+a.dx*left-body.x;
       f.y+=mouth.y+a.dy*left-body.y;
@@ -130,7 +134,7 @@ window.OceanEngine = (() => {
         const star=this.stars[i],before=G.snapshot(star);
         star.age+=dt;star.roll=.55*Math.sin(star.age*1.65);star.y+=star.fallSpeed*dt;
         star.x=clamp(star.origin+19*Math.sin(star.age*1.65+star.phase),32,this.r.W-32);
-        OceanMotion.jaw(star,dt,false,this.elapsed);
+        OceanMotion.jaw(star,dt,false,this.sceneTime);
         if(star.y>this.r.H+star.size/2){this.stars.splice(i,1);continue;}
         if(star.y>0&&Math.hypot(star.x-this.p.x,star.y-this.p.y)<260)this.encounter(53);
         if(this.p.dizzy>0||!G.bite(this.p,pBefore,star,before))continue;
@@ -155,30 +159,74 @@ window.OceanEngine = (() => {
     }
     get active(){return ['entering','playing','clearing'].includes(this.state)}
     get phase(){return this.state==='paused'?this.resumeState:this.state}
-    get sceneTime(){return this.elapsed+this.introTime+this.clearTime}
-    beginEntry(){
-      this.introTime=0;this.clearTime=0;this.winVoice=null;this.result=null;
-      this.exitDuration=this.r.reduced?.6:1.28;
-      this.entryDuration=this.r.reduced?.62:1.18;
+    get sceneTime(){return this.elapsed+this.entryTimeTotal+this.clearTime}
+    get acceptsSteering(){return this.state==='entering'||this.state==='playing'}
+    get respawnWait(){return this.respawning?Math.max(0,this.entryDelay-this.introTime):0}
+    get diveProgress(){return clamp((this.introTime-this.entryDelay)/(this.entryDuration-this.entryDelay),0,1)}
+    beginEntry(respawn=false){
+      this.respawning=respawn;
+      this.entryDelay=respawn?respawnDelay:0;
+      this.introTime=0;this.entryDuration=this.entryDelay+(this.r.reduced?.62:1.18);
+      this.steerAt=this.entryDuration-(this.r.reduced?.18:.30);
       if(this.free)return;
-      this.state='entering';this.p.y=-this.p.size*.7;
-      this.p.roll=this.r.reduced?0:1.10;
+      const p=this.p;
+      this.state='entering';
+      if(respawn){
+        p.x=this.safeEntryX();
+        p.dir=p.x>this.r.W/2?-1:1;
+        p.yaw=p.dir<0?Math.PI:0;
+      }
+      this.diveY=p.y=-p.size*.7;
+      p.roll=this.r.reduced?0:1.10*p.dir;
+    }
+    safeEntryX(){
+      // Estimate where moving threats will be when the player levels off.
+      const b=this.bounds(),y=(b.top+b.bottom)/2;
+      const threats=[...this.clams,...this.fish.filter(f=>this.isDanger(f)||E.puffed(f))];
+      let best=this.r.W*.38,clearance=-Infinity;
+      for(const ratio of [.38,.62,.5,.24,.76]){
+        const x=this.r.W*ratio;
+        let gap=Infinity;
+        for(const f of threats){
+          const dx=f.x+(f.vx||0)*this.entryDuration-x,dy=f.y+(f.vy||0)*this.entryDuration-y;
+          gap=Math.min(gap,Math.hypot(dx,dy)-f.size*.55);
+        }
+        if(gap>clearance){best=x;clearance=gap}
+      }
+      return best;
     }
     updateEntry(dt){
-      this.introTime=Math.min(this.entryDuration,this.introTime+dt);
-      const b=this.bounds(),p=this.p,t=this.introTime/this.entryDuration;
+      const prev=this.introTime,p=this.p,b=this.bounds();
+      this.introTime=Math.min(this.entryDuration,prev+dt);
+      this.entryTimeTotal+=dt;
+      const t=this.diveProgress;
+      if(prev<this.entryDelay&&this.introTime>=this.entryDelay)this.audio.cue('playerSpawn');
+      // Both the plunge and the buoyancy correction end with zero slope.
+      // Add only the change in depth, so steering survives the handoff.
       const bottom=(b.top+b.bottom)/2,depth=bottom+.7*p.size;
-      // A quick plunge, then the fish levels off as buoyancy arrests the dive.
-      const u=1-(1-t)**2.4;
-      p.y=bottom-depth*(1-u)+(this.r.reduced?0:Math.sin(t*Math.PI)*t*54);
-      p.roll=this.r.reduced?0:1.10*(1-t*t*(3-2*t));
-      OceanMotion.jaw(p,dt,false,this.sceneTime);
-      for(const f of [...this.fish,...this.ambient]){
-        f.x+=f.vx*dt*.55;OceanMotion.jaw(f,dt,false,this.sceneTime);
+      const dip=this.r.reduced?0:Math.sin(t*Math.PI)**2*t*65;
+      const y=t===0?this.diveY:bottom-depth*(1-t)**2.4+dip;
+      p.y+=y-this.diveY;this.diveY=y;
+      p.roll=this.r.reduced?0:1.10*Math.cos(OceanMotion.yaw(p))*(1-t*t*(3-2*t));
+      if(this.introTime>this.steerAt){
+        if(prev<=this.steerAt)this.events.onApproach?.(this.respawning);
+        this.movePlayer(this.introTime-Math.max(prev,this.steerAt),b);
       }
-      if(t>=1){
-        this.state='playing';p.y=bottom;p.roll=0;
-        this.mouse=null;this.keys.clear();this.events.onLanded?.();
+      OceanMotion.jaw(p,dt,false,this.sceneTime);
+      const swim=this.respawning?1:.55+.45*t*t*(3-2*t);
+      for(const f of this.fish){
+        f.x+=f.vx*dt*swim;
+        f.y=clamp(f.y+f.vy*dt,b.top-25,b.bottom+25);
+        OceanMotion.jaw(f,dt,false,this.sceneTime);
+      }
+      for(const f of this.ambient){
+        f.x+=f.vx*dt*swim;OceanMotion.jaw(f,dt,false,this.sceneTime);
+      }
+      this.updateParticles(dt);
+      if(this.introTime>=this.entryDuration){
+        const returning=this.respawning;
+        this.state='playing';this.respawning=false;p.roll=0;
+        this.events.onLanded?.(returning);
       }
     }
     pause(){
@@ -213,7 +261,28 @@ window.OceanEngine = (() => {
       if(!this.free&&p.xp>=this.level.goal)this.finish(true);
       return true;
     }
-    damage(f){const p=this.p;if(!this.vulnerable)return;p.lives--;this.hits++;p.invincible=3;p.stun=.5;p.dizzy=0;this.shake=.6;this.chain=0;this.chainTime=0;p.frenzy=0;this.cancelSuction();this.audio.hit();this.burst(p.x,p.y,'#f3bd9b',14);this.float(p.x,p.y-30,tr('−1 生命'),'#f5c5a1',true);const away=Math.sign(p.x-f.x)||1;p.x=clamp(p.x+away*75,40,this.r.W-40);this.mouse=null;if(p.lives<=0)this.finish(false);}
+    damage(){
+      if(!this.vulnerable)return;
+      const p=this.p;
+      p.lives--;this.hits++;this.chain=this.chainTime=0;
+      this.cancelSuction();this.audio.hit();
+      this.burst(p.x,p.y,'#f3bd9b',14);this.float(p.x,p.y-30,tr('−1 生命'),'#f5c5a1',true);
+      if(p.lives<=0){this.finish(false);return}
+      // Keep the run and its inhabitants intact. The lost life ends any
+      // movement, bite or pursuit that belonged to the previous fish.
+      this.mouse=null;this.shake=0;
+      Object.assign(p,{vx:0,vy:0,knockX:0,knockY:0,bounceWait:0,dash:0,dashAim:null,
+        dashCooldown:0,stun:0,dizzy:0,frenzy:0,biteFlash:0,biteTime:0,gape:0,closing:false,
+        invincible:3,stingGrace:3});
+      for(const f of this.fish){
+        f.touchingPlayer=false;
+        if(f.prey===p||f.chasing){
+          f.prey=null;f.chasing=false;f.chaseLeft=0;f.rest=Math.max(f.rest,3);
+        }
+      }
+      this.beginEntry(true);
+      this.events.onRespawn?.();
+    }
     finish(won){
       if(this.state!=='playing'||this.free)return;
       this.audio.scene(this.map.id,false);this.keys.clear();this.mouse=null;this.cancelSuction();this.shoals=[];
@@ -276,9 +345,35 @@ window.OceanEngine = (() => {
       }
     }
     stop(){this.winVoice?.pause();this.winVoice=null;this.audio.scene(this.map?.id??0,false);this.state='idle';this.keys.clear();this.mouse=null;}
+    movePlayer(dt,b){
+      const p=this.p;
+      let ix=0,iy=0,tx=0,ty=0;const k=this.keys;if(k.has('ArrowLeft')||k.has('a'))ix--;if(k.has('ArrowRight')||k.has('d'))ix++;if(k.has('ArrowUp')||k.has('w'))iy--;if(k.has('ArrowDown')||k.has('s'))iy++;
+      const speed=(p.dash>0?720:300)*(p.frenzy>0?1.12:1)*(p.stun>0?.32:1);
+      if(p.dizzy>0){tx=ty=0;}
+      else if(p.dash>0&&p.dashAim){tx=p.dashAim.x*speed;ty=p.dashAim.y*speed;}
+      else if(ix||iy){const l=Math.hypot(ix,iy);tx=ix/l*speed;ty=iy/l*speed;this.mouse=null}else if(this.mouse){const dx=this.mouse.x-p.x,dy=this.mouse.y-p.y,d=Math.hypot(dx,dy),v=Math.min(speed,d*5);if(d>2){tx=dx/d*v;ty=dy/d*v}}
+      else if(p.dash>0)tx=p.dir*speed;
+      const smooth=1-Math.exp(-dt*(p.dash>0?17:9));p.vx+=(tx-p.vx)*smooth;p.vy+=(ty-p.vy)*smooth;
+      E.driftKnockback(p,dt);p.x=clamp(p.x+p.vx*dt+Math.sin(this.elapsed*.3)*this.map.current*dt,b.left,b.right);p.y=clamp(p.y+p.vy*dt,b.top+10,Math.max(b.top+15,b.bottom));OceanMotion.turn(p,Math.abs(p.vx)>12?Math.sign(p.vx):p.dir,dt);
+    }
     update(dt){
+      // The pause before a new dive follows real frame intervals, even on a
+      // slow display. Pausing the game freezes it. Keep physics steps capped.
+      if(this.state==='entering'&&this.respawnWait>0){
+        const left=this.respawnWait,step=dt+1e-9>=left?left:dt;
+        this.updateEntry(step);
+        this.events.onRespawnTick?.(this.respawnWait);
+        dt-=step;
+        if(dt<1e-9)return;
+      }
       dt=Math.min(.04,dt);
-      if(this.state==='entering'){this.updateEntry(dt);return;}
+      if(this.state==='entering'){
+        const left=this.entryDuration-this.introTime;
+        const entryStep=left<=dt+1e-9?left:dt;
+        this.updateEntry(entryStep);
+        dt-=entryStep;
+        if(this.state!=='playing'||dt<1e-9)return;
+      }
       if(this.state==='clearing'){this.updateClear(dt);return;}
       if(this.state!=='playing')return;this.elapsed+=dt;const p=this.p,b=this.bounds();
       if(this.mode==='classic'){this.remaining=Math.max(0,this.remaining-dt);if(this.remaining===0){this.finish(false);return}}
@@ -288,17 +383,10 @@ window.OceanEngine = (() => {
       if(p.frenzy>0&&p.frenzy<=dt)this.audio.cue('furyEnd');
       for(const prop of ['invincible','dash','dashCooldown','frenzy','stun','dizzy','stingGrace','biteFlash'])p[prop]=Math.max(0,p[prop]-dt);
       p.energy=Math.min(100,p.energy+dt*13);this.suckCooldown=Math.max(0,this.suckCooldown-dt);this.shake=Math.max(0,this.shake-dt);this.chainTime=Math.max(0,this.chainTime-dt);if(!this.chainTime)this.chain=0;
-      let ix=0,iy=0,tx=0,ty=0;const k=this.keys;if(k.has('ArrowLeft')||k.has('a'))ix--;if(k.has('ArrowRight')||k.has('d'))ix++;if(k.has('ArrowUp')||k.has('w'))iy--;if(k.has('ArrowDown')||k.has('s'))iy++;
-      const speed=(p.dash>0?720:300)*(p.frenzy>0?1.12:1)*(p.stun>0?.32:1);
-      if(p.dizzy>0){tx=ty=0;}
-      else if(p.dash>0&&p.dashAim){tx=p.dashAim.x*speed;ty=p.dashAim.y*speed;}
-      else if(ix||iy){const l=Math.hypot(ix,iy);tx=ix/l*speed;ty=iy/l*speed;this.mouse=null}else if(this.mouse){const dx=this.mouse.x-p.x,dy=this.mouse.y-p.y,d=Math.hypot(dx,dy),v=Math.min(speed,d*5);if(d>2){tx=dx/d*v;ty=dy/d*v}}
-      else if(p.dash>0)tx=p.dir*speed;
-      const smooth=1-Math.exp(-dt*(p.dash>0?17:9));p.vx+=(tx-p.vx)*smooth;p.vy+=(ty-p.vy)*smooth;
-      E.driftKnockback(p,dt);p.x=clamp(p.x+p.vx*dt+Math.sin(this.elapsed*.3)*this.map.current*dt,b.left,b.right);p.y=clamp(p.y+p.vy*dt,b.top+10,Math.max(b.top+15,b.bottom));OceanMotion.turn(p,Math.abs(p.vx)>12?Math.sign(p.vx):p.dir,dt);
+      this.movePlayer(dt,b);
       const mouthBefore=G.mouth(p),range=42+p.size*.36,front=Math.cos(OceanMotion.yaw(p));
       const nearMeal=this.stars.some(s=>Math.hypot(s.x-mouthBefore.x,s.y-mouthBefore.y)<range+18)||this.fish.some(f=>this.canEat(f)&&(f.x-p.x)*front>0&&Math.hypot(f.x-mouthBefore.x,f.y-mouthBefore.y)<range+f.size*.33);
-      OceanMotion.jaw(p,dt,p.dizzy<=0&&(nearMeal||this.suction>0),this.elapsed);
+      OceanMotion.jaw(p,dt,p.dizzy<=0&&(nearMeal||this.suction>0),this.sceneTime);
       if(this.suction>0)this.capturePrey();
       for(let i=this.fish.length-1;i>=0;i--){const f=this.fish[i],species=OceanData.species[f.id];f.age+=dt;f.rest=Math.max(0,f.rest-dt);f.digest=Math.max(0,(f.digest||0)-dt);const dx=p.x-f.x,dy=p.y-f.y,d=Math.hypot(dx,dy),danger=this.isDanger(f);let vx=f.dir*f.speed,vy=Math.sin(this.elapsed*.9+f.phase)*(species.benthic?3:12);
         if(f.pull){
@@ -321,7 +409,7 @@ window.OceanEngine = (() => {
         else if(f.layer!=null&&f.chaseLeft<=0)vy+=(b.top+f.layer*(b.bottom-b.top)-f.y)*.65;
         f.vx+=(vx-f.vx)*Math.min(1,dt*3);f.vy+=(vy-f.vy)*Math.min(1,dt*3);f.x+=f.vx*dt;f.y+=f.vy*dt;E.driftKnockback(f,dt);
         const meal=f.prey,anticipate=meal?Math.hypot(meal.x-f.x,meal.y-f.y)<(f.size+meal.size)*.70:danger&&d<(f.size+p.size)*.60;
-        OceanMotion.turn(f,Math.abs(f.vx)>10?Math.sign(f.vx):f.dir,dt);OceanMotion.jaw(f,dt,!E.puffed(f)&&f.kind!=='hazard'&&anticipate,this.elapsed);if(f.y<b.top-25){f.y=b.top-25;f.vy=Math.abs(f.vy)}if(f.y>b.bottom+25){f.y=b.bottom+25;f.vy=-Math.abs(f.vy)}
+        OceanMotion.turn(f,Math.abs(f.vx)>10?Math.sign(f.vx):f.dir,dt);OceanMotion.jaw(f,dt,!E.puffed(f)&&f.kind!=='hazard'&&anticipate,this.sceneTime);if(f.y<b.top-25){f.y=b.top-25;f.vy=Math.abs(f.vy)}if(f.y>b.bottom+25){f.y=b.bottom+25;f.vy=-Math.abs(f.vy)}
         if(f.x<-f.size*2||f.x>this.r.W+f.size*2){this.fish.splice(i,1);continue}
         if(d<260)this.encounter(f.id);
       }
@@ -349,7 +437,7 @@ window.OceanEngine = (() => {
         this.audio.cue((this.map.id<3?'wave':'waterAmb')+(index+1));
         this.ambienceClock=23+index*6;
       }
-      for(let i=this.ambient.length-1;i>=0;i--){const f=this.ambient[i];OceanMotion.jaw(f,dt,false,this.elapsed);f.x+=f.vx*dt;E.driftKnockback(f,dt);if(f.x>-f.size*.5&&f.x<this.r.W+f.size*.5)this.encounter(f.id);if(f.x<-f.size||f.x>this.r.W+f.size)this.ambient.splice(i,1)}
+      for(let i=this.ambient.length-1;i>=0;i--){const f=this.ambient[i];OceanMotion.jaw(f,dt,false,this.sceneTime);f.x+=f.vx*dt;E.driftKnockback(f,dt);if(f.x>-f.size*.5&&f.x<this.r.W+f.size*.5)this.encounter(f.id);if(f.x<-f.size||f.x>this.r.W+f.size)this.ambient.splice(i,1)}
       if(this.ambient.length<2&&Math.random()<dt*.15)this.spawnAmbient();
       this.spawnClock-=dt;if(this.spawnClock<=0){this.spawnClock=.32;const pc=this.fish.filter(f=>f.kind==='predator').length;if(pc<this.level.threats)this.spawnFish(false,'predator');else if(this.fish.length<this.level.density)this.spawnFish();const edible=this.fish.filter(f=>this.canEat(f)).length;if(edible<12&&this.fish.length<this.level.density+8)this.spawnFish(false,'small');}
       this.pickupClock-=dt;if(this.pickupClock<=0){this.pickupClock=rnd(9,13);this.pickups.push({x:rnd(80,this.r.W-80),y:rnd(b.top+50,b.bottom-30),kind:Math.random()<.55?'pearl':'bubble',life:14})}

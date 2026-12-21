@@ -18,7 +18,7 @@ window.OceanRender = (() => {
     }
     async load(progress){
       if(OceanSpeciesAssets.length!==OceanData.species.length)throw new Error(tr('生物清单不完整'));
-      this.sheets=new Map();this.sheetQueue=[];this.pending=0;this.mapSheets=new Set();
+      this.sheets=new Map();this.sheetQueue=[];this.pending=0;this.mapSheets=new Map();
       const plates=['biomes-a.png','biomes-b.png',...OceanData.scenes.map(s=>s.file).filter(Boolean)];
       const jobs=plates.map(file=>async()=>{this.images[file]=await this.readImage('assets/'+file)});
       for(const entry of OceanSpeciesAssets)jobs.push(async()=>{this.sprites[entry.id]=await this.readImage(entry.poster)});
@@ -51,17 +51,50 @@ window.OceanRender = (() => {
       unused.sort((a,b)=>b.lastUse-a.lastUse);
       for(const old of unused.slice(12))this.sheets.delete(old.id);
     }
+    releaseMap(){
+      if(!this.mapSheets)return;
+      for(const atlas of this.mapSheets.values())atlas?.bitmap.close();
+      this.mapSheets.clear();
+    }
     async prepareMap(map,player,progress){
-      const ids=new Set([player,...map.small,...map.medium,...map.large,...map.predators,...map.hazards,...map.ambient,...map.bonuses]);
-      this.mapSheets=ids;this.trimSheets();
+      this.releaseMap();
+      const spans=new Map([[player,OceanData.heroSpan(player,1)]]);
+      for(const [pool,kind] of [['small','small'],['medium','medium'],['large','large'],
+          ['predators','predator'],['hazards','hazard'],['ambient','ambient'],['bonuses','bonus']]){
+        for(const id of map[pool])spans.set(id,Math.max(spans.get(id)||0,OceanData.bodySpan(id,kind,1)));
+      }
+      const active=new Map([...spans.keys()].map(id=>[id,null]));
+      this.mapSheets=active;this.trimSheets();
+      // Decode in small batches while the loading screen is visible. Make a
+      // smaller texture only when the largest possible pose fits inside it.
+      // Keep native coordinates for anatomy, the field guide and larger views.
       let done=0;
-      const items=await Promise.all([...ids].map(async id=>{
-        if(this.sheets.get(id)?.error)this.sheets.delete(id);
-        const item=await this.requestSheet(id,id===player).ready;
-        progress(++done,ids.size);return item;
-      }));
-      const failed=items.find(item=>item.error);
-      if(failed)throw failed.error;
+      const queue=spans.entries();
+      const worker=async()=>{
+        for(const [id,span] of queue){
+          if(!active.has(id))return;
+          if(this.sheets.get(id)?.error)this.sheets.delete(id);
+          const item=await this.requestSheet(id,id===player).ready;
+          if(item.error)throw item.error;
+          if(!active.has(id))return;
+          const image=item.image,rows=OceanSpeciesAssets[id].rows;
+          const minWidth=Math.min(...Object.values(rows).flat().map(f=>f.w));
+          const ratio=span*this.dpr*this.scale/minWidth;
+          const shrink=ratio<=.23?4:ratio<=.46?2:1;
+          try{
+            if(shrink>1&&typeof createImageBitmap==='function'){
+              const bitmap=await createImageBitmap(image,{resizeWidth:Math.ceil(image.width/shrink),
+                resizeHeight:Math.ceil(image.height/shrink),resizeQuality:'high'});
+              if(!active.has(id)){bitmap.close();return}
+              active.set(id,{bitmap,sx:bitmap.width/image.width,sy:bitmap.height/image.height});
+            }else await image.decode?.();
+          }catch{
+            // The original, successfully loaded image works on older browsers.
+          }
+          if(active.has(id))progress(++done,active.size);
+        }
+      };
+      await Promise.all(Array.from({length:4},worker));
     }
     biome(ctx,map,x,y,w,h,scene){
       const plate=this.images[scene?.file];
@@ -80,7 +113,10 @@ window.OceanRender = (() => {
     thumbnail(canvas,map,scene){const c=canvas.getContext('2d');this.biome(c,map,0,0,canvas.width,canvas.height,scene);}
     specimen(canvas,id){const c=canvas.getContext('2d'),sp=this.sprites[id];c.clearRect(0,0,canvas.width,canvas.height);if(!sp)return;const factor=Math.min((canvas.width-12)/sp.width,(canvas.height-10)/sp.height);c.drawImage(sp,(canvas.width-sp.width*factor)/2,(canvas.height-sp.height*factor)/2,sp.width*factor,sp.height*factor);}
     fish(c,e,time,player=false){
-      const entry=OceanSpeciesAssets[e.id],pose=OceanMotion.frame(e),sheet=this.requestSheet(e.id,player).image;
+      const pose=OceanMotion.frame(e),f=pose.cell;
+      const atlas=c===this.ctx&&this.mapSheets.get(e.id);
+      const compact=atlas&&e.size*this.scale*this.dpr<=f.w*atlas.sx;
+      const sheet=compact?atlas.bitmap:this.requestSheet(e.id,player).image;
       const size=e.size,h=size*pose.cell.h/pose.cell.w;
       c.save();c.translate(e.x,e.y);c.rotate(OceanGeometry.angle(e));c.globalAlpha=e.alpha??1;
       if(player){
@@ -89,10 +125,11 @@ window.OceanRender = (() => {
         const breadth=pose.action==='turn'?[1,.78,.42,.78,1][pose.index]:1;
         c.beginPath();c.ellipse(0,0,size*.55*breadth,h*.51+6,0,0,TAU);c.stroke();c.restore();
       }
-      if(e.invincible>0&&Math.floor(time*12)%2===0)c.globalAlpha*=.45;
+      if(e.invincible>0&&!this.reduced)c.globalAlpha*=.78+.22*Math.cos(e.invincible*Math.PI*6);
       if(sheet){
         if(pose.mirror)c.scale(-1,1);
-        const f=pose.cell;c.drawImage(sheet,f.x,f.y,f.w,f.h,-size/2,-h/2,size,h);
+        const sx=compact?atlas.sx:1,sy=compact?atlas.sy:1;
+        c.drawImage(sheet,f.x*sx,f.y*sy,f.w*sx,f.h*sy,-size/2,-h/2,size,h);
       }else if(this.sprites[e.id]){
         if((pose.action==='turn'?pose.index>2:pose.mirror))c.scale(-1,1);
         c.drawImage(this.sprites[e.id],-size/2,-h/2,size,h);
@@ -128,10 +165,15 @@ window.OceanRender = (() => {
     background(map,t,scene){
       const c=this.ctx,w=this.W,h=this.H;
       const key=scene?.file||map;
-      if(this.bgCache?.key!==key){const cv=document.createElement('canvas');cv.width=this.canvas.width;cv.height=this.canvas.height;this.biome(cv.getContext('2d'),map,0,0,cv.width,cv.height,scene);this.bgCache={key,canvas:cv};}
+      if(this.bgCache?.key!==key){
+        const cv=document.createElement('canvas');cv.width=this.canvas.width;cv.height=this.canvas.height;
+        const bg=cv.getContext('2d',{alpha:false});
+        this.biome(bg,map,0,0,cv.width,cv.height,scene);
+        bg.fillStyle=map>=6?'#02142428':'#03263517';bg.fillRect(0,0,cv.width,cv.height);
+        this.bgCache={key,canvas:cv};
+      }
       c.drawImage(this.bgCache.canvas,0,0,w,h);
-      c.fillStyle=map>=6?'#02142428':'#03263517';c.fillRect(0,0,w,h);
-      if(this.quality&&!this.reduced&&map<6){c.save();c.globalCompositeOperation='screen';for(let i=0;i<4;i++){const x=(.15+i*.23)*w+Math.sin(t*.13+i)*24;const g=c.createLinearGradient(x,0,x+150,h*.85);g.addColorStop(0,'#b6eae210');g.addColorStop(1,'#9ee3e400');c.fillStyle=g;c.beginPath();c.moveTo(x-20,0);c.lineTo(x+15,0);c.lineTo(x+270,h);c.lineTo(x+75,h);c.closePath();c.fill();}c.restore();}
+      if(this.quality&&!this.reduced&&map<6){c.save();for(let i=0;i<4;i++){const x=(.15+i*.23)*w+Math.sin(t*.13+i)*24;const g=c.createLinearGradient(x,0,x+150,h*.85);g.addColorStop(0,'#b6eae210');g.addColorStop(1,'#9ee3e400');c.fillStyle=g;c.beginPath();c.moveTo(x-20,0);c.lineTo(x+15,0);c.lineTo(x+270,h);c.lineTo(x+75,h);c.closePath();c.fill();}c.restore();}
       const count=this.quality?this.snow.length:24;c.fillStyle=map>=6?'#b9c8f3':'#d9f6f0';
       for(let i=0;i<count;i++){const p=this.snow[i],y=(p.y*h-(this.reduced?0:t*p.v)+h*20)%h,x=p.x*w+Math.sin(t*.3+p.phase)*8;c.globalAlpha=.09+(i%4)*.035;c.beginPath();c.arc(x,y,p.s,0,TAU);c.fill();}c.globalAlpha=1;
     }
@@ -197,7 +239,8 @@ window.OceanRender = (() => {
     }
     arrival(g){
       if(this.reduced)return;
-      const c=this.ctx,p=g.p,u=g.introTime/g.entryDuration;
+      const c=this.ctx,p=g.p,u=g.diveProgress;
+      if(u<=0)return;
       c.save();c.translate(p.x,0);c.lineWidth=1.6;
       // The leading ring stays at the waterline. Bubbles lag behind the dive.
       for(let j=0;j<3;j++){
@@ -230,7 +273,8 @@ window.OceanRender = (() => {
     }
     game(g,t){
       this.start();const c=this.ctx;this.background(g.map.id,t,g.map.scene);
-      const playing=g.phase==='playing',labels=playing&&this.labels;
+      const playing=g.phase==='playing',approaching=g.phase==='entering'&&g.introTime>g.steerAt;
+      const labels=(playing||approaching)&&this.labels;
       if(g.shake>0)c.translate((Math.random()-.5)*g.shake*10,(Math.random()-.5)*g.shake*10);
       for(const f of g.ambient)this.fish(c,f,t);
       for(const clam of g.clams){
@@ -264,7 +308,7 @@ window.OceanRender = (() => {
       }
       if(g.phase==='entering')this.arrival(g);
       if(g.phase==='clearing'&&g.fanfareStarted)this.celebration(g);
-      this.fish(c,playing?g.p:{...g.p,invincible:0},t,playing);
+      if(!g.respawnWait)this.fish(c,playing?g.p:{...g.p,invincible:0},t,playing||approaching);
       if(g.p.biteFlash>0){c.save();c.globalAlpha=g.p.biteFlash/.19;c.strokeStyle='#efffd3';c.lineWidth=1.6;c.beginPath();c.arc(mouth.x,mouth.y,mouth.r+4+(1-g.p.biteFlash/.19)*7,0,TAU);c.stroke();c.restore();}
       if(playing&&g.elapsed<9&&!g.p.dizzy){c.fillStyle='#e2f4db';c.font='12px sans-serif';c.textAlign='center';c.fillText(tr('你'),g.p.x,g.p.y-g.p.size*.35-19);}
       if(g.map.dark){const grad=c.createRadialGradient(g.p.x,g.p.y,100,g.p.x,g.p.y,Math.max(this.W,this.H)*.7);grad.addColorStop(0,'#01081700');grad.addColorStop(1,`rgba(1,5,18,${g.map.dark})`);c.fillStyle=grad;c.fillRect(0,0,this.W,this.H);}
